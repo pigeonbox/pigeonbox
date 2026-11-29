@@ -30,8 +30,11 @@
   core 显式钉 `bytedance/sonic v1.15.0`（hertz 声明版在 go1.27/arm64 有 linkname 错误）。
 - **Go 工具链地板**：全模块统一 go minor + `toolchain` 地板（以各仓 go.mod 为准）；
   CI 的 setup-go 用**浮点 minor**（如 `"1.26"`）+ job 级显式 `GOTOOLCHAIN: auto`，
-  地板由 go.mod 的 toolchain 行保证；**setup-go v7 勿合**（强制 `GOTOOLCHAIN=local`
-  与地板冲突）。地板过期由 `hub/scripts/check-go-version-floor.sh` 顶红
+  地板由 go.mod 的 toolchain 行保证；**setup-go v6+ 勿合**（**v6.0.0 起**强制
+  `GOTOOLCHAIN=local`——v6.0.0 breaking PR#460「Configure environment to avoid
+  toolchain installs」，v7 原文写法是历史口径：dependabot 一贯直接提最新版，
+  v6 从未被提过；2026-11-29 实证后按真实行为改口径，dependabot ignore 同步拦
+  `>=6.0.0`）。地板过期由 `hub/scripts/check-go-version-floor.sh` 顶红
   （govulncheck 门禁正是靠它把地板过期的仓顶红过）。
 
 ## 门禁必须在 CI 里（2026-10-21 立规）

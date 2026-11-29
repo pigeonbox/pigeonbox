@@ -120,8 +120,10 @@
   `GET /rulesets` 概要**不含 rules 详情**（逐个按 id 取）；gh 的 `--input -` 不生效
   （写文件）；job 显示名含空格中文必须逐行进数组。
 - **CI 的 Go 版本钉到 toolchain 地板 + job 级 `GOTOOLCHAIN: auto`**（审计#2）：
-  浮动 minor 会拿到低于地板的 patch ⇒ 构建阶段就死、门禁变噪声；setup-go v7 强制
-  local。全生态由 `hub/scripts/check-go-version-floor.sh`（带 `--selfcheck` 变异自证）守。
+  浮动 minor 会拿到低于地板的 patch ⇒ 构建阶段就死、门禁变噪声；setup-go **v6.0.0 起**
+  强制 local（PR#460 breaking，v7 同；2026-11-29 实证——原「v7」口径是 dependabot
+  只提最新版造成的历史窄口径）。全生态由 `hub/scripts/check-go-version-floor.sh`
+  （带 `--selfcheck` 变异自证）守。
 - **发版前必须扫全生态 CI 的 `main` 分支**（审计#1）：不是只看要发的那几个仓——
   core 曾在 main 连红两趟车（依赖地板抬升后上游截断语义变了、断言没跟）。
   ⇒ **依赖升级后必须重跑受影响包的断言**，不能只看 `go build` 过。

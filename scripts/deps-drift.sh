@@ -101,8 +101,10 @@ EOF
   out="$(judge_drift "$THRESHOLD_MINOR" <"$tmp/in.txt")"
   if [ "$out" != "$want" ]; then
     echo "✗ selfcheck 失败：判定输出与期望不符" >&2
-    echo "--- got ---"; echo "$out" >&2
-    echo "--- want ---"; echo "$want" >&2
+    echo "--- got ---"
+    echo "$out" >&2
+    echo "--- want ---"
+    echo "$want" >&2
     rc=1
   else
     echo "✓ selfcheck：judge_drift 判定与夹具一致（触发/排除逐行对齐）"
@@ -132,17 +134,19 @@ while IFS= read -r d; do
   [ -z "$d" ] && continue
   if [ ! -f "$HUB_ROOT/$d/go.mod" ]; then
     echo "✗ 模块 $d/go.mod 缺失 —— 巡检射程不完整（空转判红）" >&2
-    rm -f "$direct_set"; exit 3
+    rm -f "$direct_set"
+    exit 3
   fi
-  (cd "$HUB_ROOT/$d" && go mod edit -json 2>/dev/null \
-    | jq -r '.Require[]? | select(.Indirect|not) | .Path' 2>/dev/null) >>"$direct_set"
+  (cd "$HUB_ROOT/$d" && go mod edit -json 2>/dev/null |
+    jq -r '.Require[]? | select(.Indirect|not) | .Path' 2>/dev/null) >>"$direct_set"
   mods_scanned=$((mods_scanned + 1))
 done <<EOF
 $(workspace_modules)
 EOF
 if [ "$mods_scanned" -eq 0 ]; then
   echo "✗ 一个模块都没扫到 —— go.work 缺失或为空（空转判红）" >&2
-  rm -f "$direct_set"; exit 3
+  rm -f "$direct_set"
+  exit 3
 fi
 sort -u "$direct_set" -o "$direct_set"
 log_info "扫描模块 $mods_scanned 个，直接依赖 $(wc -l <"$direct_set" | tr -d ' ') 个"
@@ -153,9 +157,10 @@ if [ -n "$FIXTURE" ]; then
   cp "$FIXTURE" "$updates"
 else
   if ! go list -m -u -f '{{if .Update}}{{.Path}}|{{.Version}}|{{.Update.Version}}{{end}}' all \
-      2>/dev/null | grep -v '^$' >"$updates"; then
+    2>/dev/null | grep -v '^$' >"$updates"; then
     echo "✗ go list -m -u 失败（空转判红）" >&2
-    rm -f "$direct_set" "$updates"; exit 3
+    rm -f "$direct_set" "$updates"
+    exit 3
   fi
 fi
 
@@ -203,7 +208,8 @@ body="$(mktemp)"
     echo "|---|---|---|---|"
     while IFS='|' read -r p c u; do
       [ -z "$p" ] && continue
-      d="$(python3 - "$c" "$u" <<'PY'
+      d="$(
+        python3 - "$c" "$u" <<'PY'
 import sys,re
 def nums(v): return [int(x) for x in re.findall(r'\d+', v)[:3]]
 c,u=nums(sys.argv[1]),nums(sys.argv[2])
@@ -211,7 +217,7 @@ if u[0]!=c[0]: print(f"major {c[0]}→{u[0]}")
 elif u[1]!=c[1]: print(f"minor {c[1]}→{u[1]}（差{u[1]-c[1]}）")
 else: print(f"patch {c[2]}→{u[2]}")
 PY
-)"
+      )"
       echo "| \`$p\` | $c | $u | $d |"
     done <<<"$findings"
   else

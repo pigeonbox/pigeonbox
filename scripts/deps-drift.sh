@@ -118,7 +118,8 @@ fi
 
 # ── 工作区模块清单：go.work 的 use(...) ─────────────────────────────────────
 workspace_modules() {
-  awk '/^use \(/{f=1;next} f&&/^\)/{f=0} f{gsub(/^\s+|\s+$/,""); if($0!="") print $0}' "$HUB_ROOT/go.work" 2>/dev/null
+  # POSIX awk 无 \s：用 [ \t] 剥空白（BSD awk 下 \s 不生效 ⇒ 残留 tab ⇒ 路径错判空转）
+  awk '/^use \(/{f=1;next} f&&/^\)/{f=0} f{gsub(/^[ \t]+|[ \t]+$/,""); if($0!="") print $0}' "$HUB_ROOT/go.work" 2>/dev/null
 }
 
 # ── 主流程 ────────────────────────────────────────────────────────────────
@@ -176,6 +177,9 @@ if [ -f "$allow_file" ]; then
 fi
 exempted=""
 if [ -n "$allowed_paths" ] && [ -n "$findings" ]; then
+  # ⚠️ 过滤结果必须落 mktemp 文件：曾误写 "$findings.filtered"（把多行内容当文件名）
+  # ⇒ cat 失败 ⇒ findings 被清空 ⇒ 真实环境恒绿不报（端到端夹具演练抓到）。
+  filtered="$(mktemp)"
   while IFS= read -r line; do
     p_path="${line%%|*}"
     if printf '%s\n' "$allowed_paths" | grep -qxF "$p_path"; then
@@ -183,13 +187,14 @@ if [ -n "$allowed_paths" ] && [ -n "$findings" ]; then
     else
       printf '%s\n' "$line"
     fi
-  done <<<"$findings" >"$findings.filtered"
+  done <<<"$findings" >"$filtered"
   exempted="$(printf '%s' "$exempted")"
-  findings="$(cat "$findings.filtered")"
-  rm -f "$findings.filtered"
+  findings="$(cat "$filtered")"
+  rm -f "$filtered"
 fi
 
 # 4) 组装 issue 正文（触发项在前，其余照录；delta 由内联 python 算）
+body="$(mktemp)"
 {
   echo "## 触发项（0.x minor 差 ≥ ${THRESHOLD_MINOR} 或 ≥1.x major 落后）"
   echo

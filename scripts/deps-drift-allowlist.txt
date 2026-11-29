@@ -1,0 +1,5 @@
+# 依赖漂移巡检豁免清单（deps-drift.sh 读取）。
+# 格式：<path>|<理由> —— 空行与 # 开头忽略。
+# 口径同 .gitleaks.toml 的 allowlists：扩豁免必须写明理由；豁免只影响「触发开单」，
+# 该包的更新仍照录进 issue 信息面（不隐藏事实）。
+github.com/apache/thrift|contracts IDL 生成器同源钉版（thrift v0.13 天然同源；release-rules：由 contracts require 传递、下游不要 replace）——升版须与生成器一并评估，不随巡检自动抬

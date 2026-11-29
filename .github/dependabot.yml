@@ -5,12 +5,13 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     ignore:
-      # setup-go v7 强制 GOTOOLCHAIN=local，与全生态 toolchain 地板冲突
-      # （go.mod toolchain 行 + job 级 GOTOOLCHAIN: auto）⇒ docs/rules/
-      # contributing-rules.md 明文「setup-go v7 勿合」。dependabot 每周重开
-      # 违规 PR 纯噪音（4.6.7 趟关 8 个、2026-11-29 又关 8 个）⇒ 机械拦截。
-      # 若未来大版本解除该冲突：删本条或收窄版本区间再放行。
+      # setup-go **v6.0.0 起**强制 GOTOOLCHAIN=local（v6.0.0 breaking PR#460
+      # "Configure environment to avoid toolchain installs"），与全生态 toolchain
+      # 地板冲突（go.mod toolchain 行 + job 级 GOTOOLCHAIN: auto）⇒ 规则
+      # docs/rules/contributing-rules.md「勿合」。原文写 v7——v7 只是 dependabot
+      # 一贯提的最新版；强制 local 实际始于 v6.0.0（2026-11-29 实证 release notes
+      # + PR#460 正文），本条按真实行为拦 >=6。上游若撤销该行为：删本条或收窄区间。
       - dependency-name: actions/setup-go
-        versions: [">=7.0.0"]
+        versions: [">=6.0.0"]
     schedule:
       interval: weekly

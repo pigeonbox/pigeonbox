@@ -1,8 +1,8 @@
 {
   "schema": "1",
-  "train": "6.10.0",
-  "minor": "6.10",
-  "window_start": "2026-11-20",
+  "train": "6.11.0",
+  "minor": "6.11",
+  "window_start": "2026-11-29",
   "policy": {
     "current_security_days": 180,
     "previous_security_days": 90,
@@ -13,11 +13,18 @@
   },
   "lines": [
     {
-      "version": "6.10.x",
+      "version": "6.11.x",
       "status": "supported",
       "security": "full",
-      "until": "2027-05-19",
+      "until": "2027-05-28",
       "note": "当前维护线：全量安全修复 + 关键缺陷修复"
+    },
+    {
+      "version": "6.10.x",
+      "status": "critical",
+      "security": "critical_high",
+      "until": "2027-02-27",
+      "note": "上一 minor：仅 critical/high 安全修复（6.11.0 发布后 90 天）"
     },
     {
       "version": "6.9.x",
@@ -128,9 +135,9 @@
   "pigeonbeam": {
     "wire_protocol": "v4",
     "wire_floor": "v4",
-    "p2p_pin": "v0.10.0",
+    "p2p_pin": "v0.11.0",
     "n_minus_one_since": "v0.7.1",
-    "compat_until": "2027-05-19",
+    "compat_until": "2027-05-28",
     "note": "wire v4 与当前产品线同窗口；wire v5 起必须双格式（N-1），并在 v5.0.0 发布后按 +180 天单独公告"
   }
 }

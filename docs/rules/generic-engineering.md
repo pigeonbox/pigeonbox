@@ -133,6 +133,82 @@
   扫不到直接判红。
 - **跨仓不变量要有跨仓对账门禁**（审计#6）：一个仓的门禁扫不到另一个独立仓
   （Helm 键名不匹配/清单已改流水线没改）⇒ 每个涉及的仓都得有自己的断言。
+
+## 脚本公共库（shellkit）
+
+- **脚本管道统一走 shellkit**（2026-11-18 引入）：日志（`log_*`，走 stderr）/ 失败退出（`die`）/
+  临时目录与清理（`trap_push` + `trap_install`）/ 重试（`retry`）/ 下载校验（`net_download`）/
+  参数解析（`cli_cmd` + `cli_opt` + `cli_run`）/ 版本比较（`ver_cmp`）/ 锁（`lock_acquire`）。
+  **机械等价的一律换掉**；真会改语义的（错误码口径、nil vs 空、重复即报错 vs 静默去重）保留手写，
+  并**在提交体逐条写明理由**。
+- **退出码是对外契约，改造前后一个都不能变**：shellkit 的 `SK_*`（0/1/2 用法错/3 前置/4 网络/5 校验）
+  只用于**新增**语义位，既有契约（例如 `git-fetch-safe.sh` 的「2=超时、3=用法错」）保持原样。
+- **stdout 契约不变**：被机器消费的 stdout（冒烟 `PASS=/FAIL=` 汇总等）保持原位；`log_*` 一律 stderr。
+- **不擅自改 `set` 选项**：原脚本 `set -uo pipefail` 的改完仍是 `set -uo pipefail`；
+  加 `-e` 会让「`grep` 未命中」从分支变成中止 = 语义变更。
+- **既有注释是机构记忆**（实录/事故注释）⇒ 保留，只在对应新调用点旁追加说明。
+- **设备侧只用 shellkit 的 POSIX 子集**（跑在 busybox ash 上：QNAP `qpkg/shared/*`、
+  群晖 `spk/scripts/*`、OpenWrt `openwrt/pigeonbox.*`）⇒ 2026-11-19 起设备侧脚本
+  **装载并使用** `shellkit-posix.sh`（上游 #144 交付，纯 POSIX sh 语法 ⇒ ash 可解析）；
+  **bash 库仍一律不许**（`lib/bootstrap.sh`、`lib/core/*` 是 bash 基线 ⇒ 装机即挂）。
+  - **装载 fail-closed**：找不到库 ⇒ 退 5（包不完整就响亮失败，不静默半工作）；
+    预接线脚本是例外（它按契约「失败即优雅降级」⇒ 提示后退 0）。
+  - **shebang 必须是 `#!/bin/sh`**：⚠ **不再豁免 bash shebang** —— 此前正因豁免，
+    openwrt#215 / qnap#204 的 `prewire_beam_box`（`#!/usr/bin/env bash` + `set -uo pipefail`）
+    在真机上**静默空跑**（`pipefail` 非 POSIX ⇒ `Illegal option -o pipefail`），
+    而 CI 只断言包内文件存在、从未执行 ⇒ 门禁绿着，设备上不干活。
+  - **引用 POSIX 子集 ⇒ 仓内必须带着那份文件**（脚本同目录 / 同目录 lib/）：
+    否则打包不会带上它 ⇒ 装机即挂。门禁 `scripts/check-device-shell-ash.sh` 兜着。
+  - ⚠ **`proc_*`（进程组/看门狗）明确不进 POSIX 子集**（依赖 bash 作业控制 `set -m`）
+    ⇒ 设备侧的看门狗自愈（U4）**仍未解决**（上游 issue #162 在跟）。
+  - ⚠ **语义不等价的仍保留手写**：「等就绪」（有截止时间）≠ `retry`（次数语义）；
+    「日志写**文件**」≠ `log_*`（走 stderr）。
+- **库副本落点：消费仓一律 `third_party/shellkit`，真相源在 hub 的 `vendor/shellkit`**：
+  Go ≥1.14 见到**模块根**下有 `vendor/` 就默认切 vendor 模式 ⇒ 缺 `vendor/modules.txt` ⇒
+  `go build ./...` 报 `inconsistent vendoring`（实测 fnos/openwrt/qnap/p2p 全红）。
+  hub 是 go.work 工作区（仓根无 go.mod）⇒ 仓根 `vendor/` 不触发 vendor 模式。
+  ✅ **上游 #143 已闭合（2026-11-19）：落点改为可配**，优先级
+  `SHELLKIT_VENDOR_DIR` > `<工程>/.shellkit-vendor-dir` > 默认 `vendor/shellkit`，
+  且 `doctor`/`upgrade`/`vendor`/`repair.sh` 读**同一份**解析结果（不再各写各的路径）。
+  ⇒ **8 个消费仓各带一行 `.shellkit-vendor-dir`（内容 `third_party/shellkit`）**
+  ⇒ 官方 CLI 现在可以在消费仓直接用，**不会**再在仓根造出 `vendor/`。
+  ⚠️ 但**同步仍统一走 hub 的 `scripts/vendor-shellkit.sh`**（真相源一处、其余是物化结果）
+  —— 在消费仓里单独跑 `shellkit vendor` 会绕过真相源 ⇒ 直接造成生态漂移。
+- **真相源钉上游 commit sha，不是 tag**（2026-11-19）：tag **可移动**、sha 不可 ⇒
+  钉版记录在 hub 的 `vendor/shellkit.pin`（上游 ref/commit、版本号、物化日期、
+  **manifest 的 sha256**（内容指纹）、文件数、关键文件清单）。
+  ⚠️ **真相源可能来自未发版的上游 main**：那时副本里的 `VERSION` 仍写着上一个已发布
+  版本号 ⇒ **跑一次 `shellkit upgrade` 就会把真相源静默降级**（丢掉新模块），
+  而看版本号**发现不了**（降级前后都写着同一个版本号）⇒
+  `scripts/check-shellkit-pin.sh` 断言「manifest 指纹 + VERSION + 文件数 + 关键文件齐全
+  + 逐文件 sha256 与 manifest 相符」⇒ 被换过即判红并点名。
+  ⇒ 升钉版的唯一正确姿势：切上游 commit sha → `bash shellkit vendor .` → 重算指纹填进
+  `.pin` → 跑 `--selfcheck`（负对照：手改/降级/缺文件都必须判红并点名）。
+- **副本是上游镜像，一个字节都不许手改**：由 hub 的物化器铺到各仓，
+  `scripts/check-shellkit-vendor.sh` 逐文件 sha256 对账（缺文件/多文件/字节不同 ⇒ 判红，退出码 5）。
+  ⚠️ 副本要**入库可检出**（构建 fpk/ipk/apk/qpkg/spk 时不依赖网络取库，产物可离线复现）。
+- **`${1:?...}` 的 usage 文案里不能有 `<` `>`**：bash 把它们当重定向解析 ⇒ stderr 多出
+  `command not found` 噪音且文案被吞（`<版本>` ⇒ `<版本/dev/fd/63`）。用 `[版本]` 形态。
+- **shellcheck 的 `source=` 路径按 **cwd** 解析，不是按脚本所在目录**：
+  `# shellcheck source=../vendor/shellkit/lib/bootstrap.sh` 在 CI（**在仓根**跑 shellcheck）里
+  会解析到**仓外** ⇒ SC1091（info 级 ⇒ CI 致红）。⇒ 统一写**仓库根相对**的
+  `# shellcheck source=vendor/shellkit/lib/bootstrap.sh`。
+  ⚠️ 写成仓库根相对并不会把上游镜像的告警带进本仓（CI 的文件集合仍排除 `vendor/**`，
+  跟进的只是被显式 source 的那一个文件）⇒ 不违反「副本不进扫描射程」。
+- **CI 的 shellcheck 跑的是**默认 severity（style）**⇒ info 级发现也会让 job 红**：
+  本地只跑 `shellcheck -S warning` 会**漏掉**这一整类（SC1091/SC2016/SC2329 都是 info）。
+  ⇒ 本地复现 CI 要用**同款命令**（默认 severity + `-x` + 同一份文件集合）。
+  ⇒ `disable=` 一个**格式合法但该版本不认识**的码（如 SC2329）不会触发「未知指令」⇒ 老版 shellcheck 安全。
+- **CI 改了 job 列表 ⇒ 必须同步分支保护的 required checks**：
+  否则「CI 在合并路径上」门禁（`check-required-checks.sh`）立刻判红。
+  ⇒ `bash scripts/sync-required-checks.sh --repo pigeonbox/pigeonbox`（走 ruleset API；
+  legacy protection 的 PATCH 用本地凭据会 404）。
+- **副本入库前要查 `.gitignore` 会不会静默吞掉它**：
+  无前导斜杠的目录规则（`bin/` ⇒ 匹配**任意层级**同名目录）会把
+  `third_party/shellkit/templates/bin/` 整个目录忽略掉 ⇒ 上游镜像少文件 ⇒ 漂移门禁判红。
+  ⇒ 用 `# shellcheck` 之外的手段核：逐文件比对 `git ls-files` 与真相源的清单；
+  必要时加否定规则 `!third_party/shellkit/templates/bin/`（**被忽略的目录**不能靠否定规则
+  重新包含其内部文件，必须先解除目录本身的忽略）。
 - **先通后优的换源有亚毫秒竞态**（审计#10）：收到换源消息 ≠ 自己的新承载已就位
   ⇒ 双方读写不同流 ⇒ 随机 60s 超时，且 CI 比本地更易复现（负载拉宽窗口）。
   ⇒ 换源必须等新承载就位（有界预算），等不到报明确错误；「本地过了」不等于没竞态。

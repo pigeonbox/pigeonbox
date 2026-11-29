@@ -1,27 +1,317 @@
 {
-  "schema": "1",
+  "schema": "2",
   "updated": "2026-11-18",
   "cells": [
-    { "platform": "desktop", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "device", "updated": "2026-11-18" },
-    { "platform": "desktop", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "device", "updated": "2026-11-18" },
-    { "platform": "desktop", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "device", "updated": "2026-11-18" },
-    { "platform": "fnos", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "verified", "level": "device", "evidence": "pigeonbox#240 / 5.7.0→5.8.0 原地换装实测（appcenter-cli stop/start，应用中心版本需手工 UPDATE）", "updated": "2026-11-18" },
-    { "platform": "fnos", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "verified", "level": "device", "evidence": "真机 10.10.30.253 原地换装实测（2026-11-18）：6.1.0 -> 6.6.0 跨 5 个版本，fpk 指纹逐字校验；manifest / www version.txt / 运行时 /version.txt 三处版本自证均为 6.6.0；冒烟 PASS=144 FAIL=0 SKIP=3（匿名端到端上传→取件→下载 sha256 一致、探针全部回收、存活分享数回到基线 38、存储根零残留、业务库 905216 字节）；p2pcweb 令牌 sha256 跨升级逐字未变；随包 p2pc = 0.10.0", "updated": "2026-11-18" },
-    { "platform": "fnos", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "openwrt", "span": "N-1", "arches": ["amd64", "arm64", "armv7"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "openwrt", "span": "N-2", "arches": ["amd64", "arm64", "armv7"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "openwrt", "span": "major-cross", "arches": ["amd64", "arm64", "armv7"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "qnap", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "qnap", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "qnap", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "synology", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "verified", "level": "hook", "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实 spk）：6.5.0→6.6.0；产物自带 DSM scripts/preupgrade 钩子实跑，回滚点 <db>.bak-<时间戳> 与升级前业务库逐字一致", "updated": "2026-11-18" },
-    { "platform": "synology", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "verified", "level": "hook", "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实 spk）：6.4.0→6.6.0；产物自带 DSM scripts/preupgrade 钩子实跑，回滚点 <db>.bak-<时间戳> 与升级前业务库逐字一致", "updated": "2026-11-18" },
-    { "platform": "synology", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "hook", "updated": "2026-11-18" },
-    { "platform": "terramaster", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "terramaster", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "terramaster", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "ugreen", "span": "N-1", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "ugreen", "span": "N-2", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" },
-    { "platform": "ugreen", "span": "major-cross", "arches": ["amd64", "arm64"], "deploy": "native", "status": "unverified", "level": "artifact", "updated": "2026-11-18" }
+    {
+      "platform": "desktop",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "device",
+      "updated": "2026-11-18",
+      "evidence": "真机实测（Apple Silicon macOS，官方 desktop-v6.9.0 Release）：资产 PigeonBox_6.9.0_aarch64.dmg sha256=d8dd3a4bb7d358d10de6b48dd1c5ac35e76f167cf2c9af37437b08148f0c2e02 与 release-complete.json 逐字一致；6.8.0 → 6.9.0 原地升级；Info.plist 版本自证 6.9.0；托盘常驻；数据目录指纹（config.json / p2p_registry.txt）升级前后逐字未变"
+    },
+    {
+      "platform": "desktop",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "device",
+      "updated": "2026-11-18",
+      "evidence": "真机实测（Apple Silicon macOS，官方 desktop-v6.9.0 Release）：资产 PigeonBox_6.9.0_aarch64.dmg sha256=d8dd3a4bb7d358d10de6b48dd1c5ac35e76f167cf2c9af37437b08148f0c2e02 与 release-complete.json 逐字一致；6.7.0 → 6.9.0 原地升级；Info.plist 版本自证 6.9.0；托盘常驻；数据目录指纹（config.json / p2p_registry.txt）升级前后逐字未变"
+    },
+    {
+      "platform": "desktop",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "device",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "fnos",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）；fnOS 原生 device 级两腿待补（10.10.30.253 卡 root 提权口径）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "fnos",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）；fnOS 原生 device 级两腿待补（10.10.30.253 卡 root 提权口径）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "fnos",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "artifact",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "openwrt",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64",
+        "armv7"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "openwrt",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64",
+        "armv7"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "openwrt",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64",
+        "armv7"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "hook",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "qnap",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "qnap",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "qnap",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "hook",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "synology",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "synology",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "synology",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "hook",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "terramaster",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "terramaster",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "terramaster",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "artifact",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "ugreen",
+      "span": "N-1",
+      "from": "6.8.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "ugreen",
+      "span": "N-2",
+      "from": "6.7.0",
+      "to": "6.9.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "verified",
+      "level": "hook",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
+      "updated": "2026-11-18"
+    },
+    {
+      "platform": "ugreen",
+      "span": "major-cross",
+      "from": "6.9.0",
+      "to": "7.0.0",
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "deploy": "native",
+      "status": "unverified",
+      "level": "artifact",
+      "updated": "2026-11-18"
+    }
   ]
 }

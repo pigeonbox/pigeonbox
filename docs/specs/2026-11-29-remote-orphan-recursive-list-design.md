@@ -16,6 +16,12 @@
 
 ### 1.2 根因（两条，互相独立）
 
+> ⚠️ **2026-11-29 实测修正（本节结论已由真后端复现测试逐条证实，见 §1.4）**：
+> 根因 B 的实际后果是「**删错对象**」，**不是**「删掉活对象」——
+> 裸名恰好指向存储根，而活对象在 `uploads/` 子目录下 ⇒
+> **真身删不掉（孤儿永久泄漏）+ 根目录同名文件被误删（数据丢失）**。
+> 初版推断「活对象被删」在真 WebDAV 上**不成立**，已按实测更正。
+
 **根因 A：列举不递归。**
 
 `app/presign/presign.go:906` 生成的对象 key 是**三层深**：
@@ -37,7 +43,7 @@
 
 ⇒ 扫 `uploads/` 只见到 `2026/` 一个目录项，被 `md.IsDir` 过滤掉 ⇒ **返回空集**。
 
-**根因 B：Key 口径跨后端不一致 ⇒ 活对象会被误判为孤儿并删除。**
+**根因 B：Key 口径跨后端不一致 ⇒ 活对象被判成孤儿、删错对象。**
 
 `app/admin/janitor.go:385` 构造引用集时用的是**完整相对路径**：
 
@@ -54,7 +60,28 @@
 
 两条叠加：真身删不掉（Key 错位）+ 根目录同名文件被误删（数据丢失风险）。
 
-### 1.3 为什么现有门禁没抓到（假绿形态）
+### 1.3 实测证据（2026-11-29，真 WebDAV + 真 sqlite DB）
+
+复现测试已落在 core worktree（`storage/orphan_recursive_repro_test.go`
++ `app/admin/orphan_janitor_e2e_repro_test.go`），三条判据当前**必红**：
+
+| 复现用例 | 实测输出 | 证实 |
+|---|---|---|
+| `TestRepro_ListRemoteObjects_MissesDeepKeys` | 写入 `uploads/2026/11/29/repro-deep-object.bin`（磁盘确认存在）⇒ 列举返回 **0 条** | 根因 A：三层深对象扫不到 |
+| `TestRepro_ListRemoteObjects_KeyIsFullRelativePath` | 返回 `Key="shallow.bin"`（期望 `uploads/shallow.bin`） | 根因 B：Key 是裸名 |
+| `TestRepro_Janitor_DeletesWrongObject` | 删除数 1；日志 `delete failed key="orphan.bin" err="文件不存在"`；**根目录 `shallow.bin` 消失**，真孤儿 `uploads/orphan.bin` 仍在 | 根因 B 后果：误删 + 泄漏 |
+
+**变异验证**（三件事均成立）：
+
+1. 变异体（临时把 WebDAV `List` 的 Path 改为 `path.Join(key, fi.Name())`）**编译通过**；
+2. 注入后 e2e 断言**转绿** ⇒ 断言有牙齿、修复方向正确；
+3. **还原复跑仍红** ⇒ 缺陷态稳定复现。
+
+**既有基线未被破坏**：`app/admin` 既有 5 个孤儿测试（含
+`TestCleanRemotePresignOrphans_NeverDeletesReferencedObject`）**全绿**
+⇒ 假绿成因坐实：**桩口径统一所以绿，真后端口径不一致所以红**。
+
+### 1.4 为什么现有门禁没抓到（假绿形态）
 
 - `app/admin/janitor_orphan_test.go` 四个用例全部用 `remoteStorageStub`——
   **桩返回统一 Key 口径**（全是完整相对路径），与真实驱动的分歧正好相反。

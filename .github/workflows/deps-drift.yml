@@ -1,0 +1,85 @@
+name: 依赖漂移巡检
+
+# 为什么有这个工作流（2026-11-29 盘点实录）：gomod **有意不进 dependabot**（版本归
+# 发布列车，双头管理必漂移）⇒ 漂移是常态，但此前**没有任何定期发现机制**——只靠
+# govulncheck 被动触发 + 专项趟车。本轮实测 core 的 oekit/pkg 落后 10 个 minor
+# （v0.52→v0.62）才被一次性人工盘点发现。
+#
+# 口径见 scripts/deps-drift.sh 头部注释（0.x 按 minor 差、≥1.x 按 major 差；只看
+# 直接依赖；豁免走 scripts/deps-drift-allowlist.txt；恢复线内自动关单；巡检自身
+# 空转判红；--selfcheck 离线自证判定函数）。
+#
+# 与 ci-health 的分工：ci-health 盯「CI 红了没人管」，本巡检盯「地板漂了没人抬」。
+
+on:
+  schedule:
+    # 每周一 02:40 UTC = 10:40 CST：周初把漂移账摆出来，随本周车次处置
+    - cron: '40 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deps-drift
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: auto # 覆盖 setup-go 的 GOTOOLCHAIN=local 缺省（规则：工具链选择权归 go.mod）
+
+jobs:
+  sweep:
+    name: 巡检 Go 直接依赖漂移
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout hub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # go.work use 列出的七个模块必须齐（缺一个 ⇒ 脚本空转判红，绝不静默半射程）
+      - name: Checkout 生态 Go 模块
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/contracts
+          path: contracts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/core
+          path: core
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/fnos
+          path: fnos
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/openwrt
+          path: openwrt
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/p2p
+          path: p2p
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/qnap
+          path: qnap
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pigeonbox/server
+          path: server
+
+      - name: Setup Go（精确钉地板 + GOTOOLCHAIN auto）
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.11"
+
+      # 判据自证：纯夹具过 judge_drift（不联网、不碰 issue）——防判定函数被改坏后
+      # 巡检恒绿/恒红（ci-health --selfcheck 同款纪律）。
+      - name: 判据自证（selfcheck）
+        run: bash scripts/deps-drift.sh --selfcheck
+
+      - name: 巡检并同步 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/deps-drift.sh

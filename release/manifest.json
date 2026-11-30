@@ -1,10 +1,10 @@
 {
   "schema": "2",
-  "train": "6.11.0",
+  "train": "7.2.0",
   "contract": "v0.26.0",
   "images": {
-    "frontend": "6.11.0",
-    "server": "6.11.0"
+    "frontend": "7.2.0",
+    "server": "7.2.0"
   },
   "repos": [
     {
@@ -24,9 +24,9 @@
     {
       "repo": "p2p",
       "kind": "lib",
-      "version": "v0.11.0",
-      "tag": "v0.11.0",
-      "commit": "663148242efdca394b925a2ab13f66137436aa18"
+      "version": "v0.12.0",
+      "tag": "v0.12.0",
+      "commit": "6a74869ebffae0d3697d9eb734fd1bb841166a23"
     },
     {
       "repo": "frontend-core",
@@ -38,292 +38,66 @@
     {
       "repo": "server",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
+      "version": "7.2.0",
+      "tag": "v7.2.0",
       "commit": "4550300bf3bd81850765569355903de3efda987c"
     },
     {
       "repo": "frontend",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "0b90a5a7e2f00258852ba3e2c4f98799a5ae11af"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "aaaa14726d2b9a0f4fc563ecdf0002f4798e0800"
     },
     {
       "repo": "fnos",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "8ccaa11041d1359b77c49c7ca2045d74a8c42bb5"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "ed2245e0a022caa6f31016205a3a6fda6bd72679"
     },
     {
       "repo": "openwrt",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "d1828e735fd6270a2f77d2c95ddd54cd5f6afc0e"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "5b996fd3b6ab00aaf27935a57d79f83b917a2b64"
     },
     {
       "repo": "qnap",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "dd8025fd5475cc97e3f3f1dff04aee8069b37320"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "8720805ba00896422fd0175406b9e7da1644fc38"
     },
     {
       "repo": "desktop",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "desktop-v6.11.0",
-      "commit": "6b6e75753a0817bd5e29c69cd2d91922409fc8bd"
+      "version": "7.2.0",
+      "tag": "desktop-v7.2.0",
+      "commit": "3a63659b7453fdf26dc82306b7cbfec87944f291"
     },
     {
       "repo": "synology",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "acc2a2c36feb222131463b2c321d045af6c1498d"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "d2f6c7d21c3f947f07fabf20e5609e861bc6c8bf"
     },
     {
       "repo": "ugreen",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "142181e2cd7ade10627c3253baa43031aefbc2fd"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "69dd2557f1c28b82ab0737aeb82c28f0bb7f2fa0"
     },
     {
       "repo": "terramaster",
       "kind": "component",
-      "version": "6.11.0",
-      "tag": "v6.11.0",
-      "commit": "774d02fc482941e91c48058c4038e133e8c5076a"
+      "version": "7.2.0",
+      "tag": "v7.2.0",
+      "commit": "bc85f3cd423574c399a1ee96eaafbdcc151db6ea"
     }
   ],
-  "artifacts": [
-    {
-      "kind": "image",
-      "name": "frontend",
-      "platform": "linux/amd64,linux/arm64",
-      "ref": "ghcr.io/pigeonbox/frontend:6.11.0",
-      "digest": "sha256:10b24a502993bc17af03961aedb3aca6c70014d385b5247f3b975d020148198a",
-      "sizeBytes": 647,
-      "url": "https://github.com/orgs/pigeonbox/packages/container/package/frontend"
-    },
-    {
-      "kind": "image",
-      "name": "server",
-      "platform": "linux/amd64,linux/arm64",
-      "ref": "ghcr.io/pigeonbox/server:6.11.0",
-      "digest": "sha256:48d60f836d64a1d382c7d61fb22c7f63522b57d263316b9897a97fbd6f6f7d9b",
-      "sizeBytes": 647,
-      "url": "https://github.com/orgs/pigeonbox/packages/container/package/server"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox.fpk",
-      "platform": "fnos",
-      "ref": "fnos-v6.11.0",
-      "sha256": "e61a874c34723ec742a7c30ef7a2b08435680cd6cbc4b1f77b14a7b41dbad64b",
-      "sizeBytes": 57809053,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/fnos-v6.11.0/pigeonbox.fpk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox-6.11.0-r0_aarch64_generic.apk",
-      "platform": "openwrt",
-      "ref": "openwrt-v6.11.0",
-      "sha256": "a65243b80de8eebcd07c271cce29d2f44c347873721f3ea980bcf498edf50bb2",
-      "sizeBytes": 26655248,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v6.11.0/pigeonbox-6.11.0-r0_aarch64_generic.apk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox-6.11.0-r0_x86_64.apk",
-      "platform": "openwrt",
-      "ref": "openwrt-v6.11.0",
-      "sha256": "70268e4bdf1ac00775f8ac1adef56751862d27778862315d33b8993e1c8b3c25",
-      "sizeBytes": 30502922,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v6.11.0/pigeonbox-6.11.0-r0_x86_64.apk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox_6.11.0-1_aarch64_cortex-a53.ipk",
-      "platform": "openwrt",
-      "ref": "openwrt-v6.11.0",
-      "sha256": "e0c9bb6f4ea0f95e5d58c088a03a03d62026691803ba52063e8aecfc6dc21adc",
-      "sizeBytes": 26748958,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v6.11.0/pigeonbox_6.11.0-1_aarch64_cortex-a53.ipk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox_6.11.0-1_aarch64_generic.ipk",
-      "platform": "openwrt",
-      "ref": "openwrt-v6.11.0",
-      "sha256": "5cf10ff99a848ecf3486efbd9cd286e75249eaebc9dc6755d9bbac6b05f5e12f",
-      "sizeBytes": 26748602,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v6.11.0/pigeonbox_6.11.0-1_aarch64_generic.ipk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox_6.11.0-1_x86_64.ipk",
-      "platform": "openwrt",
-      "ref": "openwrt-v6.11.0",
-      "sha256": "0723c87be457ef0c414687c308e315dc27da79b4b455b3474cd08fb057359777",
-      "sizeBytes": 30687439,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v6.11.0/pigeonbox_6.11.0-1_x86_64.ipk"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_arm_64.qpkg",
-      "platform": "qnap",
-      "ref": "qnap-v6.11.0",
-      "sha256": "b07d23878abcfcd466141d64fbd66674f287357c403e74071fefcc1271f3530a",
-      "sizeBytes": 26919124,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/qnap-v6.11.0/PigeonBox_6.11.0_arm_64.qpkg"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_x86_64.qpkg",
-      "platform": "qnap",
-      "ref": "qnap-v6.11.0",
-      "sha256": "ddfcb7a6ab348afdce2b6a9b45866c84f1b7e9c5d22e645a23c2431d6a76ca92",
-      "sizeBytes": 30844314,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/qnap-v6.11.0/PigeonBox_6.11.0_x86_64.qpkg"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox_6.11.0-0001.spk",
-      "platform": "synology",
-      "ref": "synology-v6.11.0",
-      "sha256": "cac5d59ba54aa2162d37d1740e39174a05a0f0b4e7359073b353acd4d1c50ffd",
-      "sizeBytes": 102400,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/synology-v6.11.0/pigeonbox_6.11.0-0001.spk"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox-ugreen-6.11.0.zip",
-      "platform": "ugreen",
-      "ref": "ugreen-v6.11.0",
-      "sha256": "722689c34265b5f293742d4ac7116ea1a2f1d1546b4bdee280cecca385ac7499",
-      "sizeBytes": 12522,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/ugreen-v6.11.0/pigeonbox-ugreen-6.11.0.zip"
-    },
-    {
-      "kind": "package",
-      "name": "pigeonbox-terramaster-6.11.0.zip",
-      "platform": "terramaster",
-      "ref": "terramaster-v6.11.0",
-      "sha256": "4fa14421871aa5b11e17713e7c4b2265981b40f45b1de1622186994ee937c15b",
-      "sizeBytes": 9230,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/terramaster-v6.11.0/pigeonbox-terramaster-6.11.0.zip"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox-6.11.0-1.aarch64.rpm",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "e0960e5ffd34d895cfd3c2d5353741b266bcd667dc34bcd4e270c08ec679d5ad",
-      "sizeBytes": 7270160,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox-6.11.0-1.aarch64.rpm"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox-6.11.0-1.x86_64.rpm",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "0e153ba5f458230894012f18951870ab63c754a1d327c12ab6ab1909a463d4ea",
-      "sizeBytes": 7077171,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox-6.11.0-1.x86_64.rpm"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_aarch64.AppImage",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "324ab45ac4e9e0fd0b5b25c0b0f76fbdb93ffe933c45d55b3f06bd5c29a31db6",
-      "sizeBytes": 85056008,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_aarch64.AppImage"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_aarch64.app.tar.gz",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "1a73a138da87545f1421f18b1f00834367624521fc63e1d05fb1b9ac459c6426",
-      "sizeBytes": 4913712,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_aarch64.app.tar.gz"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_aarch64.dmg",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "c4287697c62832a9324e963199675916371a5fe48e7b0bcdf4a961d4409dcca8",
-      "sizeBytes": 5319683,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_aarch64.dmg"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_amd64.AppImage",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "238890aafa3fee67ca4bbaa4b19d98a0715c77d4f42b00d9e8c03420ddf0d859",
-      "sizeBytes": 86956536,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_amd64.AppImage"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_amd64.deb",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "a90f8290d2b4b6423ebef415d0e182db608a6f2801a33d6153c89fb1db997882",
-      "sizeBytes": 7072370,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_amd64.deb"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_arm64.deb",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "809af6afff00592c92a7819281e4bd8b75c9a9e6f23d8d9b02d687cff1b06b4a",
-      "sizeBytes": 7262292,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_arm64.deb"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_x64-setup.exe",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "5ca8644ae2811655dc7bb753c12a2274be70ea4e0b6fe452e06aaac73edb7191",
-      "sizeBytes": 3467724,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_x64-setup.exe"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_x64.app.tar.gz",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "70fb0f0a22252bf69aaa1e5a9a5dc135049ec555b1dea004ae454db2cf1b4687",
-      "sizeBytes": 5023547,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_x64.app.tar.gz"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_x64.dmg",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "243e064ab5cd4812017b53f45b60d0e15400a77f2a0ca94ac26e11882b9d41a8",
-      "sizeBytes": 5427762,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_x64.dmg"
-    },
-    {
-      "kind": "package",
-      "name": "PigeonBox_6.11.0_x64_en-US.msi",
-      "platform": "desktop",
-      "ref": "desktop-v6.11.0",
-      "sha256": "097935a98013b6c979dd3344fe89dbdedd9cc769d5efcc5d53b43babd4707569",
-      "sizeBytes": 5124096,
-      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v6.11.0/PigeonBox_6.11.0_x64_en-US.msi"
-    }
-  ]
+  "artifacts": []
 }

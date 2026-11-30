@@ -69,7 +69,7 @@ func notesTrainFile(train string) *TrainFile {
 // 判据打在**真正被渲染的那份文本**上（cmdNotes 的输出），而不是"我们以为的规则"：
 // 守卫要能在缺陷态真的变红。
 func TestNotesTablesHaveConsistentColumns(t *testing.T) {
-	for _, train := range []string{"v4.0.6", "v3.3.36"} {
+	for _, train := range []string{"v4.0.6", "v3.3.36", "v7.0.0"} {
 		notes := cmdNotes(notesTrainFile(train), train)
 		lines := strings.Split(notes, "\n")
 		for i := 0; i < len(lines); i++ {
@@ -128,5 +128,38 @@ func TestSplitMarkdownRowDetectsUnescapedPipe(t *testing.T) {
 	bad := "| a（`x || y`） | b | c |"
 	if got := len(splitMarkdownRow(bad)); got == 3 {
 		t.Error("未转义竖线应被识破（切出 >3 列），实得 3 列——切列器失效，守卫恒绿")
+	}
+}
+
+// TestNotesCarries700BreakingSection 7.0.0 是破坏性发布（wire v4→v5、删净版本
+// 兼容逻辑）⇒ 发货 notes 必须内联该清单，且**不能再把「联邦 wire 的 N-1 双格式」
+// 列进「不受影响」**——同一页里刚宣布废止、下面又说没受影响是自相矛盾。
+//
+// 判据打在 cmdNotes 真正渲染的文本上（不是"我们以为的规则"）。
+func TestNotesCarries700BreakingSection(t *testing.T) {
+	notes := cmdNotes(notesTrainFile("v7.0.0"), "v7.0.0")
+	for _, want := range []string{
+		"破坏性变更（7.0.0 起）",
+		"删除全部版本兼容逻辑",
+		"wire v4 → v5",
+		"严格等值",
+		"TestNoVersionCompatSneaksBack",
+		"随包 p2pc 仍为",
+		"什么时候才真的断",
+	} {
+		if !strings.Contains(notes, want) {
+			t.Errorf("7.0.0 发货 notes 缺 %q", want)
+		}
+	}
+	if strings.Contains(notes, "联邦 wire 的 N-1 双格式、p2p 配对码") {
+		t.Error("7.0.0 notes 仍把已废止的「联邦 wire 的 N-1 双格式」列进不受影响——与上节自相矛盾")
+	}
+	// 6.x 及以前仍应保留旧口径（历史列车的 notes 不该被 7.0.0 的废止改写）
+	old := cmdNotes(notesTrainFile("v6.11.0"), "v6.11.0")
+	if !strings.Contains(old, "联邦 wire 的 N-1 双格式") {
+		t.Error("6.x notes 不应被 7.0.0 的废止改写——旧口径必须保留")
+	}
+	if strings.Contains(old, "破坏性变更（7.0.0 起）") {
+		t.Error("6.x notes 不应渲染 7.0.0 的破坏清单")
 	}
 }

@@ -99,5 +99,231 @@
       "commit": "c1b5ddbe152e34e1669e2a43660d6a1bb8f76261"
     }
   ],
-  "artifacts": []
+  "artifacts": [
+    {
+      "kind": "image",
+      "name": "frontend",
+      "platform": "linux/amd64,linux/arm64",
+      "ref": "ghcr.io/pigeonbox/frontend:7.0.0",
+      "digest": "sha256:f148219261532b529671927bef8bba038fedc3181e28e3b15c8ca5f61f2e88c0",
+      "sizeBytes": 647,
+      "url": "https://github.com/orgs/pigeonbox/packages/container/package/frontend"
+    },
+    {
+      "kind": "image",
+      "name": "server",
+      "platform": "linux/amd64,linux/arm64",
+      "ref": "ghcr.io/pigeonbox/server:7.0.0",
+      "digest": "sha256:20f7e612a274722a79a4ff12af37d05790f8bf9fd1726433fb94c7f4007f463c",
+      "sizeBytes": 647,
+      "url": "https://github.com/orgs/pigeonbox/packages/container/package/server"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox.fpk",
+      "platform": "fnos",
+      "ref": "fnos-v7.0.0",
+      "sha256": "8ca9b3bb3ac6c7db49e2afea662f98eb5136ad5e28b3c7847bb1a8ee6f949980",
+      "sizeBytes": 57810890,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/fnos-v7.0.0/pigeonbox.fpk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox-7.0.0-r0_aarch64_generic.apk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.0.0",
+      "sha256": "93fc3eccc81f2a7a874a0d512ac981254abf9037cb3e7f1cb97899943f401fbd",
+      "sizeBytes": 26652596,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.0.0/pigeonbox-7.0.0-r0_aarch64_generic.apk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox-7.0.0-r0_x86_64.apk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.0.0",
+      "sha256": "1fd7077e35c4d03d194019b26189d5b346e0ce1f369d9e6f16c38fb80bc1febf",
+      "sizeBytes": 30499686,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.0.0/pigeonbox-7.0.0-r0_x86_64.apk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.0.0-1_aarch64_cortex-a53.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.0.0",
+      "sha256": "2e56db922e950440a447cc06386620bd8ca48b05e19fd38fe53050a19cc3edc7",
+      "sizeBytes": 26750554,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.0.0/pigeonbox_7.0.0-1_aarch64_cortex-a53.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.0.0-1_aarch64_generic.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.0.0",
+      "sha256": "a0261126e5244398f11193ee281aaaf5f19ae690084c7de7b74db3a631c4954d",
+      "sizeBytes": 26750872,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.0.0/pigeonbox_7.0.0-1_aarch64_generic.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.0.0-1_x86_64.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.0.0",
+      "sha256": "9f624bdb0e8c5c06573e443818a3cca1f4d20ac3725b6ba73a152cb10b2870b6",
+      "sizeBytes": 30679569,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.0.0/pigeonbox_7.0.0-1_x86_64.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_arm_64.qpkg",
+      "platform": "qnap",
+      "ref": "qnap-v7.0.0",
+      "sha256": "0c98e468cdf1c18636b3bedd9dfaa3c21c412640d03572e679beb474c1de0ac4",
+      "sizeBytes": 26919074,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/qnap-v7.0.0/PigeonBox_7.0.0_arm_64.qpkg"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_x86_64.qpkg",
+      "platform": "qnap",
+      "ref": "qnap-v7.0.0",
+      "sha256": "9399463aa7935813944dabf3f14133822f6906b7942c40523d49ae3637ea78cd",
+      "sizeBytes": 30825415,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/qnap-v7.0.0/PigeonBox_7.0.0_x86_64.qpkg"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.0.0-0001.spk",
+      "platform": "synology",
+      "ref": "synology-v7.0.0",
+      "sha256": "adfe97906dd5dfafc5bd4bbb41899af61b99b5eb0e5b5dbd6e324b782dcfe4b7",
+      "sizeBytes": 102400,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/synology-v7.0.0/pigeonbox_7.0.0-0001.spk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox-ugreen-7.0.0.zip",
+      "platform": "ugreen",
+      "ref": "ugreen-v7.0.0",
+      "sha256": "d7c1d166c537717d7a385fe72d37c3a9afc4d2fda680a142af9f068d10d67d4c",
+      "sizeBytes": 12521,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/ugreen-v7.0.0/pigeonbox-ugreen-7.0.0.zip"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox-terramaster-7.0.0.zip",
+      "platform": "terramaster",
+      "ref": "terramaster-v7.0.0",
+      "sha256": "75683442e682196bcae0fa8f24a55d10639278dca078440b9df5dbe14487a2c7",
+      "sizeBytes": 9230,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/terramaster-v7.0.0/pigeonbox-terramaster-7.0.0.zip"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox-7.0.0-1.aarch64.rpm",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "729ce430e8e72dc3c4c59e77872334d444a6a7aea3f0efcd25369094c2701165",
+      "sizeBytes": 7272037,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox-7.0.0-1.aarch64.rpm"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox-7.0.0-1.x86_64.rpm",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "efa96139d8c9417f87a46a11d021d10b1500d2a7f2430af2c72b111c24b91302",
+      "sizeBytes": 7076984,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox-7.0.0-1.x86_64.rpm"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_aarch64.AppImage",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "46be13bd68678f0ba366f90f2703efaa3eea391565e34c84d7fd162b8110f6d5",
+      "sizeBytes": 85056008,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_aarch64.AppImage"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_aarch64.app.tar.gz",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "69f3c78676162abc59fd741b18ccfb634ce9ac20bb3f6f3268bea89e5c61963d",
+      "sizeBytes": 4913478,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_aarch64.app.tar.gz"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_aarch64.dmg",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "edfc0da060679dd0c2f6c15494bf8e042abcc4babac2b270b60d7d1e1572bf56",
+      "sizeBytes": 5319574,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_aarch64.dmg"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_amd64.AppImage",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "5d099381949b93ef9fd409592b7b7713f81230acd8da0d96e25678947fd2421d",
+      "sizeBytes": 86956536,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_amd64.AppImage"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_amd64.deb",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "6b97e5636be2d7ae10cfe4a3cbb28c5df952984ffe4e4775342978327a6ab5de",
+      "sizeBytes": 7072250,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_amd64.deb"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_arm64.deb",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "a9136fcdb1d0899acf860f876a91d41e351e30baf23cfcec63a4389d199af9b6",
+      "sizeBytes": 7264148,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_arm64.deb"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_x64-setup.exe",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "704b48b9da450d9cfd935f00d0384139be185d74d3e0b97fad17419f7ce3485c",
+      "sizeBytes": 3461704,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_x64-setup.exe"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_x64.app.tar.gz",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "e58688c7e258c85806b86dc0b7b11fe62d118e857cd4c47329172cd62d167d14",
+      "sizeBytes": 5023598,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_x64.app.tar.gz"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_x64.dmg",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "1ee6b17f4fc04bff9b734853183f7d0566e55daac5ed5e7cfea848da2eb820b1",
+      "sizeBytes": 5427798,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_x64.dmg"
+    },
+    {
+      "kind": "package",
+      "name": "PigeonBox_7.0.0_x64_en-US.msi",
+      "platform": "desktop",
+      "ref": "desktop-v7.0.0",
+      "sha256": "09ae7f4a2cad122b319d042b6dd7d83086eafa400384a86e7fadcb93b7dc43a8",
+      "sizeBytes": 5124096,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/desktop-v7.0.0/PigeonBox_7.0.0_x64_en-US.msi"
+    }
+  ]
 }

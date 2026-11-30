@@ -163,7 +163,10 @@ func TestRenderBlocksConcrete(t *testing.T) {
 		}
 	}
 	beam := RenderPigeonBeamBlock(p)
-	for _, want := range []string{supportBeamBegin, supportBeamEnd, "**v4**（floor v4）", "**v0.9.7**", "**至少到 2027-05-11**", "双格式（v4 + v5）"} {
+	// 2026-11-30 起 N-1 双格式前置条件已废止（v5 删净版本兼容逻辑），
+	// 断言随之从「必须双格式」改为「已废止」——把旧断言留着会逼着实现者
+	// 把已经删掉的承诺写回去。
+	for _, want := range []string{supportBeamBegin, supportBeamEnd, "**v4**（floor v4）", "**v0.9.7**", "**至少到 2027-05-11**", "已废止：不再要求双格式", "已于 wire v5 废止"} {
 		if !strings.Contains(beam, want) {
 			t.Errorf("PigeonBeam 兼容块缺 %q\n%s", want, beam)
 		}

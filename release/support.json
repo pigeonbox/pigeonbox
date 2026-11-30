@@ -1,7 +1,7 @@
 {
   "schema": "1",
-  "train": "7.0.0",
-  "minor": "7.0",
+  "train": "7.2.0",
+  "minor": "7.2",
   "window_start": "2026-11-30",
   "policy": {
     "current_security_days": 180,
@@ -13,11 +13,18 @@
   },
   "lines": [
     {
-      "version": "7.0.x",
+      "version": "7.2.x",
       "status": "supported",
       "security": "full",
       "until": "2027-05-29",
       "note": "当前维护线：全量安全修复 + 关键缺陷修复"
+    },
+    {
+      "version": "7.0.x",
+      "status": "critical",
+      "security": "critical_high",
+      "until": "2027-02-28",
+      "note": "上一 minor：仅 critical/high 安全修复（7.2.0 发布后 90 天）"
     },
     {
       "version": "6.11.x",

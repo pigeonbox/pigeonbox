@@ -292,16 +292,20 @@ func RenderSecurityWindowBlock(p *SupportPolicy) string {
 }
 
 // RenderPigeonBeamBlock 渲染 PigeonBeam 协议兼容周期表（bump 随 p2p 钉版更新）。
+//
+// 2026-11-30 起：wire v5 **删除全部版本兼容逻辑**（拍板「轻装上阵」）——
+// N-1 双格式前置条件废止，行文随之改写。N-1 行保留为历史事实（它记录窗口
+// 何时建立、又何时废止），机械证据在 p2p 仓 TestNoVersionCompatSneaksBack。
 func RenderPigeonBeamBlock(p *SupportPolicy) string {
 	var b strings.Builder
 	b.WriteString(supportBeamBegin + "\n")
 	b.WriteString("| 项 | 当前值 | 依据 |\n")
 	b.WriteString("|---|---|---|\n")
-	fmt.Fprintf(&b, "| wire 协议 | **%s**（floor %s） | p2p 仓 `docs/PRODUCT.md`「品牌约定」 |\n", p.Pigeonbeam.WireProtocol, p.Pigeonbeam.WireFloor)
+	fmt.Fprintf(&b, "| wire 协议 | **%s**（floor %s） | p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明；`internal/client/protocol.go` `checkVersion` 严格等值 |\n", p.Pigeonbeam.WireProtocol, p.Pigeonbeam.WireFloor)
 	fmt.Fprintf(&b, "| p2p 版本线 | **%s** | `release/train.yaml` `lib.p2p`；p2p 仓对应 tag 的 Release |\n", p.Pigeonbeam.P2PPin)
-	fmt.Fprintf(&b, "| N-1 协商窗口 | **自 p2p %s 起** | p2p `docs/PRODUCT.md` Phase 2①：版本帧 `{proto, floor}`，`agreed=min(双方 proto)`；v4 floor 恒等于 proto |\n", p.Pigeonbeam.NMinusOneSince)
-	fmt.Fprintf(&b, "| v4 客户端兼容承诺 | **至少到 %s** | 与当前产品线同窗口；兼容期只延长不缩短 |\n", p.Pigeonbeam.CompatUntil)
-	b.WriteString("| wire v5 的前置条件 | **必须双格式（v4 + v5）** | p2p `docs/PRODUCT.md`：wire 破坏性变更（v5 起）必须带 N-1 双格式实现，否则不得升 proto |\n")
+	fmt.Fprintf(&b, "| N-1 协商窗口 | **自 p2p %s 起，已于 wire v5 废止（2026-11-30）** | 原 Phase 2① 区间协商 `{proto, floor}` 与「必须双格式」约束随「轻装上阵」一并删除；负对照 p2p `TestNoVersionCompatSneaksBack`（把区间协商加回来必红） |\n", p.Pigeonbeam.NMinusOneSince)
+	fmt.Fprintf(&b, "| wire 兼容承诺 | **至少到 %s** | 与当前产品线同窗口；兼容期只延长不缩短。v4 客户端兼容承诺已随 N-1 废止作废，异版对端改为协商层可读拒绝 |\n", p.Pigeonbeam.CompatUntil)
+	b.WriteString("| wire v5 的前置条件 | **已废止：不再要求双格式** | 拍板「轻装上阵」（2026-11-30）；v5 的 manifest 分片与 v4 线上形态不同 ⇒ 拒 v4 对端是技术必要，不是无谓嫌弃 |\n")
 	b.WriteString(supportBeamEnd)
 	return b.String()
 }

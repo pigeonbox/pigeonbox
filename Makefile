@@ -144,7 +144,7 @@ train:            ## **开一趟车**(CI 一条命令到底): make train TRAIN=4
 train-verify: trainctl ## 发布列车对账(CI 同款 train-verify 工作流;漂移即失败)
 	./bin/trainctl verify
 
-train-preflight: trainctl ## 发车前五道闸只读预演(不写任何东西;红=发不了车)
+train-preflight: trainctl ## 发车前六道闸只读预演(不写任何东西;红=发不了车)
 	@test -n "$(TRAIN)" || { echo "用法: make train-preflight TRAIN=<列车号>"; exit 2; }
 	./bin/trainctl preflight TRAIN=$(TRAIN)
 

@@ -1,0 +1,47 @@
+# 实验室 rpi-k3s 集群（10.10.10.20 控制面，全 arm64）专用 overlay —— 本地使用，不入库。
+# 与 prod 的差异：
+#   1. PB_JWT_SECRET 换强随机值（prod 的占位值在服务端黑名单 ⇒ crash-loop fail-fast）
+#   2. Ingress：集群只有 traefik IngressClass（清单基线写的 nginx），改 traefik 并
+#      沿用本集群既有 nip.io 命名（zeus-fe 同款）；traefik 无默认请求体上限，
+#      nginx.* 注释体尺寸注解对它无意义 ⇒ 整体替换 spec/annotations
+#   3. 镜像 tag 已由列车钉 7.2.0（与 prod overlay 一致）
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pigeonbox
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/pigeonbox/server
+    newTag: 7.2.0
+  - name: ghcr.io/pigeonbox/frontend
+    newTag: 7.2.0
+patches:
+  - target:
+      kind: Secret
+      name: pigeonbox-secret
+    patch: |-
+      - op: replace
+        path: /stringData/PB_JWT_SECRET
+        value: "0b030b7171afbbd428bd2a151e5de6d724ce72b8d318d3d263363f9b51188195"
+  - target:
+      kind: Ingress
+      name: pigeonbox
+    patch: |-
+      - op: replace
+        path: /metadata/annotations
+        value: {}
+      - op: replace
+        path: /spec
+        value:
+          ingressClassName: traefik
+          rules:
+            - host: pigeonbox.10.10.10.20.nip.io
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: pigeonbox-frontend
+                        port:
+                          name: http

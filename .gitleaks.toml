@@ -23,3 +23,20 @@ paths = [
   '''^backend/idl/.*\.thrift$''',
   '''^internal/.*_test\.go$''',
 ]
+
+# 内联64 位 hex 密钥（PB_JWT_SECRET 类）——2026-12-02 实录：lab overlay 的真实
+# JWT 曾被 git add -A 卷进公开仓提交，**gitleaks 默认规则与 GitHub secret scanning
+# 均未命中**——泄漏行本身是 `value: "<hex>"`（无任何密钥关键词），关键词必须
+# 允许**跨行回溯**（stringData/PB_JWT_SECRET 在上一行）。补本规则堵盲区。
+[[rules]]
+id = "pigeonbox-inline-hex-secret"
+description = "密钥关键词（可跨行）后60 字符内的64 位 hex 密钥"
+regex = '''(?is)(?:secret|password|passwd|token|api[_-]?key|private[_-]?key|jwt)["']?.{0,60}?([a-f0-9]{64})'''
+secretGroup = 1
+tags = ["hex", "secret", "jwt"]
+
+# 唯一豁免：2026-12-02 已轮换的泄漏旧值（集群侧已作废，处置见提交 26b2ace）。
+# 按**值**豁免、不按路径——未来写入的其它64 位 hex 照拦。
+[[allowlists]]
+description = "已轮换的 lab JWT 旧值（2026-12-02 泄漏并作废）"
+regexes = ['''0b030b7171afbbd428bd2a151e5de6d724ce72b8d318d3d263363f9b51188195''']

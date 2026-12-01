@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | L1 单元 | 状态机、配额规则、计次语义、认证失败分支 | 仓内 `go test` 表驱动用例 | 已有（既有）：core 全量单测 + 路由守卫（`bootstrap` 测试） | — |
 | L2 契约 | IDL 生成漂移、错误码语义、跨版本前后端兼容 | contracts 三条生成链 `CHECK=1` + openapi/gen-ts `--check` | **已建**：contracts 错误码基线（67 码）+ `--check` 自检 + core 侧业务码登记守卫 + hub 侧跨仓对账门禁 + **跨版本断言**（老前端 × 新契约，6.7.0） | — |
-| L3 集成 | SQLite/MySQL/PG、Redis、S3 兼容（MinIO 协议面）、WebDAV | 换库真 PG/MySQL（core ci.yml:130） | **已建**：真 PG/MySQL（既有）+ S3 兼容（RustFS 真后端）/ WebDAV 常态化集成用例（新增） | 已知缺口：远端孤儿清理扫不到对象、WebDAV 分片合并全量进内存等（§5） |
+| L3 集成 | SQLite/MySQL/PG、Redis、S3 兼容（MinIO 协议面）、WebDAV | 换库真 PG/MySQL（core ci.yml:130） | **已建**：真 PG/MySQL（既有）+ S3 兼容（RustFS 真后端）/ WebDAV 常态化集成用例（新增） | 已知缺口：WebDAV 分片合并全量进内存等（§5；远端孤儿清理扫不到/Key 口径已随 core#243 修复） |
 | L4 端到端 | 发布制品真装 → 登录/上传/取件/删除/恢复 | 真机冒烟 `scripts/smoke-full.sh`（49+ 项） | 已有（既有）：真机冒烟（hub CI smoke job） | — |
 | L5 并发 | 同 upload_id Complete、配额竞争、下载计次、重复请求 | -race 下 N 并发断言唯一性 | **已建**：100 并发 Complete 幂等（既有）+ 取件计次并发 + 自定义取件码风暴 + 配额账本目录维度并发 + **匿名日配额字节维度 / 已扣次取件仍可交付 / singleflight 回源收敛**（6.7.0 新增） | 已知缺口：目录配额的跨副本并发不在覆盖内（§5） |
 | L6 故障注入 | 存储失联、Redis 故障、Pod Kill、断网、磁盘满 | 故障注入后断言降级/恢复行为 | **已建**：16 个测试文件 / 37 个用例 / 5 个真实缺陷已修 + **声明式矩阵 + 双向对账门禁 + 统一注入面**（6.7.0 新增，18 条用例 / 5 类故障） | — |
@@ -73,12 +73,14 @@
 
 ## 5. 仍未关闭（外部条件与已知缺口）
 
-**外部条件阻塞**（需真机 / 凭据 / 送审，代码侧推不动）：
+**外部条件阻塞**（需真机 / 凭据 / 送审，代码侧推不动）——**2026-11-30 已按
+「关闭 ≠ 验收通过」口径关单**（各单留言附具体重开条件，`external-blocked`
+标签保留检索；**验收仍是欠账**，条件到位即 reopen 续做）：
 
-- [hub#240](https://github.com/pigeonbox/pigeonbox/issues/240) 真机验收与分发清单；
-- [openwrt#110](https://github.com/pigeonbox/openwrt/issues/110) iStore 真机复验；
-- [terramaster#99](https://github.com/pigeonbox/terramaster/issues/99) TOS 7 待凭据 + 真机；
-- [ugreen#132](https://github.com/pigeonbox/ugreen/issues/132) UPK 送审 + 真机。
+- ~~[hub#240](https://github.com/pigeonbox/pigeonbox/issues/240) 真机验收与分发清单~~（关闭，非验收通过）；
+- ~~[openwrt#110](https://github.com/pigeonbox/openwrt/issues/110) iStore 真机复验~~（关闭，非验收通过）；
+- ~~[terramaster#99](https://github.com/pigeonbox/terramaster/issues/99) TOS 7 待凭据 + 真机~~（关闭，非验收通过）；
+- ~~[ugreen#132](https://github.com/pigeonbox/ugreen/issues/132) UPK 送审 + 真机~~（关闭，非验收通过）。
 
 **门禁口径缺陷**（判据已修，外部条件仍待）：
 
@@ -90,28 +92,31 @@
   显式登记**（带跟踪单号 + 复核日期），未登记即判红）——
   [frontend-core#128](https://github.com/pigeonbox/frontend-core/pull/128)；
   既有负对照（immutable 钉回 5.1.5）仍判红 ⇒ 门禁牙齿未被磨掉。
-  **上游 picomatch 补丁仍未出** ⇒ [frontend-core#127](https://github.com/pigeonbox/frontend-core/issues/127)
-  （复核日 2026-12-17；判据可自愈：上游一出补丁 ⇒ 门禁自动转红逼升级）。
+  ~~[frontend-core#127](https://github.com/pigeonbox/frontend-core/issues/127)~~
+  **2026-11-29 已关单**：公告**本身被上游撤回**（GHSA-fc5q-39xc-vjpf
+  withdrawn_at=2026-11-18）⇒ npm audit 不再命中 ⇒ 登记死项随
+  frontend-core#138 撤下、`audit-gate.sh` 实跑绿（判据可自愈的设计按预期运转）。
 
 **已知产品缺口**（已登记在案，**未修**）：
 
+> **2026-11-30 销账**：「远端 presign 孤儿清理扫不到对象」与「`ListRemoteObjects`
+> Key 口径跨后端不一致」两条已随
+> [core#243](https://github.com/pigeonbox/core/pull/243)（设计稿
+> 2026-11-29-remote-orphan-recursive-list-design）修复：共享递归器 + Key 归一 +
+> 删除前二次确认 + `hasRemoteKey` 收紧为逐字相等（修假绿）；3 条真后端复现
+> 测试由红转绿、口径契约表驱动跨形态逐字一致。
+
 - **SSRF 拨号期 TOCTOU** —— 端点主机名校验只做一次，存储后端连接时无拨号期复判
   ⇒ 存在 DNS 重绑定窗口；
-- **远端 presign 孤儿清理在 S3/WebDAV 后端几乎扫不到对象 ⇒ 孤儿永久泄漏**
-  （本轮 L3 集成用例挖出，[core#231](https://github.com/pigeonbox/core/pull/231)）；
 - **WebDAV 分片合并全量进内存**且不受 `MaxWholeReadBytes` 约束
   （本轮 L3 集成用例挖出，[core#231](https://github.com/pigeonbox/core/pull/231)）；
 - **WebDAV 每次写先 `MkdirAll`**（本轮 L3 集成用例挖出，[core#231](https://github.com/pigeonbox/core/pull/231)）；
-- **`ListRemoteObjects` 的 Key 口径跨后端不一致**
-  （本轮 L3 集成用例挖出，[core#231](https://github.com/pigeonbox/core/pull/231)）；
 - **目录配额的跨副本并发** —— 同既有账本边界，彻底收口需 DB 侧序列化点；
 - **desktop 不做 N-1/N-2 脚本化升级演练** —— 安装包形态 + OS 托管数据目录；
-- **取件通知去重是读-判-写** —— `app/share/service.go:1146-1153` 的 `UpdateColumns`
-  无条件覆盖 ⇒ 并发风暴下 owner 收 N 条重复通知，且零测试覆盖
-  （6.7.0 的 L5 审计查出；修复方向：条件更新 CAS）；
-- **`SetPickupCode` 无 CAS** —— `repo/db/dao/filecode_pickup_charge.go`
-  ⇒ 并发铸造同一分享只有最后一个码落库，前面的成「幽灵码」（KV 清空即失联）
-  （6.7.0 的 L5 审计查出）。
+- ~~取件通知去重读-判-写 / `SetPickupCode` 无 CAS~~ —— **2026-11-29 已修**
+  （[core#241](https://github.com/pigeonbox/core/pull/241)：`ClaimNotifyWindow`
+  原子认领 + 铸码 `pickup_code IS NULL` CAS + 落败方幂等收敛；L5 真并发测试
+  与负对照随行）。
 
 ## 6. 6.7.0 批：把「覆盖」变成「可机器核对的覆盖」
 

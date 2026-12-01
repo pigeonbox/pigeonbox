@@ -22,7 +22,9 @@ patches:
     patch: |-
       - op: replace
         path: /stringData/PB_JWT_SECRET
-        value: "0b030b7171afbbd428bd2a151e5de6d724ce72b8d318d3d263363f9b51188195"
+        value: "REPLACE_AT_DEPLOY_TIME"
+        # ⚠️ 部署前替换：openssl rand -hex 32（2026-12-02 教训：真实值曾被
+        # git add -A 卷进公开仓提交 ⇒ 已轮换集群侧密钥，本文件只留占位）。
   - target:
       kind: Ingress
       name: pigeonbox

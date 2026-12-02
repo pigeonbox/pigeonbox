@@ -75,7 +75,8 @@
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `PB_OPEN_UPLOAD` / `OPEN_UPLOAD` | true | 匿名上传总开关（服务端强制执行；false 时拒绝全部匿名上传，登录用户不受影响） |
-| `PB_UPLOAD_SIZE` / `UPLOAD_SIZE` | 10485760 | 单请求体上限（字节，后端业务校验，**仅普通直传通道**）。与 `PB_MAX_BODY_SIZE`（compose 编排层，frontend 反代 nginx 的 `client_max_body_size`，默认 8192m）是**两个近义名分管不同层**：直传单文件卡在本值，多文件 zip 流式下载/大请求体先卡在 nginx 层。**整文件上限**（分片/预签名通道）另有 `upload.max_file_size`（管理后台在线可配，0=不限）——两个上限语义不同，勿混用 |
+| `PB_UPLOAD_SIZE` / `UPLOAD_SIZE` | 10485760 | 单请求体上限（字节，后端业务校验，**仅普通直传通道**）。与 `PB_MAX_BODY_SIZE`（compose 编排层，frontend 反代 nginx 的 `client_max_body_size`，默认 8192m）是**两个近义名分管不同层**：直传单文件卡在本值，多文件 zip 流式下载/大请求体先卡在 nginx 层。**整文件上限**（分片/预签名通道）另有 `upload.max_file_size`（管理后台在线可配；**出厂默认 1GB**，显式 0=不限，env 通道 `PB_UPLOAD_MAX_FILE_SIZE`）——两个上限语义不同，勿混用 |
+| `PB_UPLOAD_MAX_FILE_SIZE` | 1073741824（1GB） | 整文件上限（字节），`upload.max_file_size` 的 env 通道：分片/预签名/匿名登记通道在 init 与 Complete 双侧过 `CheckFileSize`（超限错误码 10010）。**出厂默认 1GB**（core#245，对齐 storage.max_size 出厂值）；显式 0=不限。⚠️ 须 ≤ `PB_MAX_BODY_SIZE`（nginx 物理防线）；与 `PB_UPLOAD_SIZE`（单请求体上限）语义不同，勿混用 |
 | `PB_TEXT_MAX_BYTES` | 227328 (222KB) | 文本分享内容上限 |
 | `PB_UPLOAD_ALLOWED_EXTENSIONS` | 空（黑名单模式） | 扩展名白名单，逗号分隔；非空则必须命中（未命中拒绝，含无扩展名） |
 | `PB_UPLOAD_BLOCKED_EXTENSIONS` | 内置默认 | 扩展名黑名单，逗号分隔；非空覆盖内置默认，白名单命中也拦截 |

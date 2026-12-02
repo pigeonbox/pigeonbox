@@ -4,7 +4,7 @@
 #   2. Ingress：集群只有 traefik IngressClass（清单基线写的 nginx），改 traefik 并
 #      沿用本集群既有 nip.io 命名（zeus-fe 同款）；traefik 无默认请求体上限，
 #      nginx.* 注释体尺寸注解对它无意义 ⇒ 整体替换 spec/annotations
-#   3. 镜像 tag 已由列车钉 7.2.0（与 prod overlay 一致）
+#   3. 镜像 tag 手工维护（列车只 bump base/prod，不覆盖本 overlay——2026-12-02 实录）
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: pigeonbox
@@ -12,9 +12,9 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/pigeonbox/server
-    newTag: 7.2.0
+    newTag: 7.3.0
   - name: ghcr.io/pigeonbox/frontend
-    newTag: 7.2.0
+    newTag: 7.3.0
 patches:
   - target:
       kind: Secret

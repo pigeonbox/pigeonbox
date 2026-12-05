@@ -20,7 +20,7 @@ TeraMaster TOS）+ desktop 的升级路径、数据布局、包格式各不相�
 | 维度 | 取值 |
 |---|---|
 | 平台 | `train.yaml` 的 `terminal.<name>.tag` 清单（与列车单源）：desktop / fnos / openwrt / qnap / synology / terramaster / ugreen |
-| 版本跨度 | `N-1`（相邻版）/ `N-2`（隔一版）/ `major-cross`（跨大版本） |
+| 版本跨度 | `N-1`（相邻版）/ `N-2`（至少隔一版）/ `major-cross`（跨大版本） |
 | 架构 | `amd64` / `arm64` / `armv7`（格点内声明覆盖集合） |
 | 部署形态 | `native`（NAS 原生包）/ `compose` / `k8s` |
 | 跨度声明 | `from` / `to`（产品版本 `X.Y.Z`，不带 v）＝**实际验过的跨度**（schema 2 起；`verified`/`failed` 必填） |
@@ -36,7 +36,9 @@ TeraMaster TOS）+ desktop 的升级路径、数据布局、包格式各不相�
 > `X.Y.Z`，不带 v 前缀）＝**实际验过的跨度**。`compat --check` 现在判：
 >
 > ① `verified` / `failed` 格点**必填** from/to（没有跨度声明就没有可核对的跨度主张）；
-> ② **跨度类别 ↔ 实际距离一致**：`N-1` = 同大版本内相邻 minor、`N-2` = 同大版本内隔一个 minor、
+> ② **跨度类别 ↔ 实际距离一致**：`N-1` = 同大版本内相邻 minor、`N-2` = 同大版本内**至少**隔一个
+>    minor（差 ≥ 2；车次跳号时按实际已发车次登记——7.1.0 作废后，相对 7.3.0 的 N-2 是 `7.0.0→7.3.0`，
+>    演练正是按已发车次表取旧车次）、
 >    `major-cross` = 跨大版本（`N-1`/`N-2` 跨大版本 ⇒ 判红，要求改登记为 `major-cross`）；
 > ③ `from` 必早于 `to`（方向倒置 ⇒ 判红）；
 > ④ **相对当前车**：`to` 晚于当前车 ⇒ **判红**（证据不可能覆盖尚未发车的版本 ⇒ 假绿）；
@@ -87,17 +89,21 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 为什么 `unverified` 不判红：要求「全绿」才能发车，在矩阵刚建立时等价于永远发
 不了车——那会逼人填假绿。诚实登记 + 缺口判红，才是可持续的口径。
 
-## 当前矩阵（2026-11-18）
+## 当前矩阵（2026-12-05）
 
 | 平台 | N-1 | N-2 | major-cross |
 |---|---|---|---|
-| desktop | ⬜ device | ⬜ device | ⬜ device |
-| fnos | ✅ device（5.7.0→5.8.0 原地换装，需 appcenter-cli stop/start；pigeonbox#240） | ✅ device（真机 10.10.30.253 原地换装 6.1.0→6.6.0，2026-11-18） | ⬜ artifact |
-| openwrt | ⬜ hook | ⬜ hook | ⬜ hook |
-| qnap | ⬜ hook | ⬜ hook | ⬜ hook |
-| synology | ✅ hook（6.5.0→6.6.0 制品级演练：真实 spk + DSM preupgrade 钩子 + 回滚点逐字一致） | ✅ hook（6.4.0→6.6.0 同上） | ⬜ hook |
-| terramaster | ⬜ artifact | ⬜ artifact | ⬜ artifact |
-| ugreen | ⬜ artifact | ⬜ artifact | ⬜ artifact |
+| desktop | ✅ device | ✅ device | ⬜ device |
+| fnos | ✅ artifact | ✅ artifact | ⬜ artifact |
+| openwrt | ✅ hook | ✅ hook | ⬜ hook |
+| qnap | ✅ hook | ✅ hook | ⬜ hook |
+| synology | ✅ hook | ✅ hook | ⬜ hook |
+| terramaster | ✅ artifact | ✅ artifact | ⬜ artifact |
+| ugreen | ✅ artifact | ✅ artifact | ⬜ artifact |
+
+> 当前车 7.3.0。六个演练平台的 N-1（`7.2.0→7.3.0`）与 N-2（`7.0.0→7.3.0`）证据取自
+> hub 升级演练 run 46811251098；desktop 两格的 `to` 仍是 6.9.0（只能真机取证，未刷新 ⇒ 陈旧）；
+> major-cross 七格未验。
 
 图例：✅ verified · ❌ failed · ⬜ unverified · — unsupported；
 层级：hook=钩子级 · artifact=制品级 · device=真机级。
@@ -112,6 +118,12 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 | `hook` | 制品级升级演练实跑（`scripts/upgrade-drill.sh`，真实包 + 平台自带升级钩子） | 业务数据逐字未变 + 版本已更新 + 回滚点在位且逐字一致 |
 | `artifact` | 同上演练，但该平台是 compose 编排壳、**没有隔离可跑的钩子** ⇒ 验到制品级（解包/换版/数据未变/版本已更新） | 同上，去掉回滚点断言 |
 | `device` | 真机：NAS 原生包**原地换装**（含应用中心注册表、网关能力、随包组件的真实版本）或桌面客户端真机安装 | 端到端可用 + 数据零丢失 + 跨升级不变量逐字未变 |
+
+⚠️ **按演练登记时，`arches` 只声明实际演练到的变体**：演练对每个平台只取产物计划里**首个匹配**
+的产物（qnap ⇒ `arm_64`、openwrt ⇒ `aarch64_cortex-a53`；fnos 是双架构合一包、synology 是 noarch、
+ugreen / terramaster 是架构无关的编排壳）⇒ 分架构打包的平台，没演练到的变体不能跟着登记为已覆盖。
+同理 `level` 以演练自己打印的 `DRILL_LEVEL` 为准：fnos / ugreen / terramaster 没有隔离可跑的钩子，
+登记为 `artifact`（2026-12-05 更正了此前误登的 `hook`）。
 
 演练的触发与覆盖面见 [`upgrade-matrix.md`](upgrade-matrix.md)；device 级的真机
 流程与坑位见各平台仓（fnOS 的换装脚本在 `fnos/scripts/upgrade-inplace.sh`）。

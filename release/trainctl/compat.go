@@ -49,7 +49,7 @@ const (
 	compatUnsupported = "unsupported"
 )
 
-// 版本跨度词表:相邻版、隔一版、跨大版本。
+// 版本跨度词表:相邻版、至少隔一版、跨大版本。
 var compatSpans = []string{"N-1", "N-2", "major-cross"}
 
 // 部署形态词表。
@@ -144,11 +144,17 @@ func (v compatVersion) less(o compatVersion) bool {
 //
 // 类别口径（与 docs/COMPAT-MATRIX.md 同款）：
 //   - N-1：同一大版本内**相邻 minor**（to.minor - from.minor == 1）；
-//   - N-2：同一大版本内**隔一个 minor**（差 2）；
+//   - N-2：同一大版本内**至少隔一个 minor**（差 ≥ 2）；
 //   - major-cross：**跨大版本**（major 不同）。
 //
 // 为什么 major-cross 不按 minor 距离算：列车从 6.9.0 升到 7.0.0 时「N-1」指向 6.9.0
 // （跨了大版本）⇒ minor 距离已无意义 ⇒ 跨大版本一律登记为 major-cross。
+//
+// N-2 为什么是下界而不是等值（2026-12-05 实录）：车次号会跳号（7.1.0 作废、7.2.0
+// 接棒）⇒ 相对当前车 7.3.0，「隔一个已发车次」是 7.0.0（minor 差 3）。演练
+// （scripts/upgrade-drill.sh）按**已发车次表**取旧车次；矩阵若死守差 2，就会把演练
+// 已通过的跨度判红，而诚实登记为 unverified 又等于把真实路径藏起来。⇒ 下界取 2：
+// 跨度只会更宽不会更窄，「相邻一版冒充 N-2」仍判红。
 //
 // 这条判据的由来：跨度原本只写在 evidence 自由文本里 ⇒「标 N-1、证据跨两版」
 // （实测 synology 两格）只能靠人读文本发现 ⇒ 跨度变成数据后才判得住。
@@ -186,8 +192,8 @@ func compatSpanIssues(c CompatCell, where string) []string {
 	case "N-2":
 		if from.major != to.major {
 			errs = append(errs, fmt.Sprintf("%s: N-2 跨度不得跨大版本（实际 %s→%s，跨大版本应登记为 major-cross）", where, c.From, c.To))
-		} else if to.minor-from.minor != 2 {
-			errs = append(errs, fmt.Sprintf("%s: N-2 跨度必须是同一大版本内隔一个 minor（实际 %s→%s，差 %d 个 minor）", where, c.From, c.To, to.minor-from.minor))
+		} else if to.minor-from.minor < 2 {
+			errs = append(errs, fmt.Sprintf("%s: N-2 跨度必须是同一大版本内至少隔一个 minor（实际 %s→%s，差 %d 个 minor）", where, c.From, c.To, to.minor-from.minor))
 		}
 	case "major-cross":
 		if from.major == to.major {

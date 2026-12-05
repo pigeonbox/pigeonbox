@@ -33,9 +33,13 @@ func cmdNotes(tf *TrainFile, tag string) string {
 	if p2pcRef == "" {
 		p2pcRef = tf.Get("lib.p2p")
 	}
+	// 随包 p2pc 的 wire 代际决定 notes 口径（2026-12-18 起 v0.12.0+ 切 v5）：
+	// 仍钉 v4 时要诚实说明「没把 v5 推进 NAS 包」；随包已抬 v5 时必须改为
+	// 「本车起 NAS 包也讲 v5、旧 v4 端互不通」——两套文案不能写死。
+	wire := p2pcWireVersion(p2pcRef)
 	// "Box 包内随带" → "NAS 三端随带":2026-10-22 Wave B' 后 server 镜像不再
 	// 随包 p2pc(只 NAS 三端随带,供内嵌 PigeonBeam 用)。
-	w("| p2p | " + tf.Get("lib.p2p") + " | " + rel("p2p-v*", "p2p-v") + " p2pc 二进制;镜像 ghcr.io/pigeonbox/p2p;NAS 三端随带 " + p2pcRef + " |")
+	w("| p2p | " + tf.Get("lib.p2p") + " | " + rel("p2p-v*", "p2p-v") + " p2pc 二进制;镜像 ghcr.io/pigeonbox/p2p;NAS 三端随带 " + p2pcRef + "（wire " + wire + "） |")
 	for _, p := range platforms {
 		w("| " + p + " | " + tf.Get("terminal."+p+".tag") + " | " + rel(p+"-v*", p+"-v") + " 部署包 |")
 	}
@@ -117,9 +121,13 @@ func cmdNotes(tf *TrainFile, tag string) string {
 		w("| N-1 双格式承诺（wire 破坏性变更必须带旧格式路径） | 承诺废止，`floor` 字段从协商帧删除 | 见 `docs/SUPPORT.md` PigeonBeam 兼容周期表；负对照 p2p `TestNoVersionCompatSneaksBack` |")
 		w("| v4 端与 v5 端互操作 | **互不通** | 直传双端须同升到 ≥ p2p v0.12.0 |")
 		w("")
-		w("**随包 p2pc 仍为 " + p2pcRef + "（wire v4）**：Box 包内随带的 p2pc 与列车脱钩、缺省冻结（Phase 2②）⇒ **本次没有把 v5 推进 NAS 包**，默认安装的直传行为一字未改。")
-		w("")
-		w("**什么时候才真的断**：你主动把某一端的 p2pc 升到 **v0.12.0（wire v5）** 时——另一端也必须 ≥v0.12.0。只升一端就会看到上面那句可读报错。")
+		if wire == "v5" {
+			w("**随包 p2pc 已抬到 " + p2pcRef + "（wire v5）**：**本车起 NAS 三端随带的 PigeonBeam 也讲 v5**——升级后与仍为 v4 的对端在协商层即可读拒绝（互不通），直传双端须同升到 ≥ v0.12.0。默认安装的直传代际已改变，仍停留在旧包的终端请一起升级。")
+		} else {
+			w("**随包 p2pc 仍为 " + p2pcRef + "（wire v4）**：Box 包内随带的 p2pc 与列车脱钩、缺省冻结（Phase 2②）⇒ **本次没有把 v5 推进 NAS 包**，默认安装的直传行为一字未改。")
+			w("")
+			w("**什么时候才真的断**：你主动把某一端的 p2pc 升到 **v0.12.0（wire v5）** 时——另一端也必须 ≥v0.12.0。只升一端就会看到上面那句可读报错。")
+		}
 		w("")
 		w("**v5 的实质增益**：manifest 流改分片发送（`more` 字段 + 512KB 目标片），解除 v4「单帧装全量清单 ⇒ 受 `MaxMessageSize` 1MB 硬顶」的耦合。")
 	}
@@ -136,6 +144,19 @@ func cmdNotes(tf *TrainFile, tag string) string {
 	w("")
 	w("Docker Hub 未配置（DOCKERHUB_USERNAME/DOCKERHUB_TOKEN 缺失/未探测到）⇒ 镜像仅推 ghcr；terramaster#99 / ugreen#132 的镜像前置未解。")
 	return b.String()
+}
+
+// p2pcWireVersion 判定随包 p2pc 的 wire 代际：v0.12.0 起为 v5，其余 v4。
+// 非语义化/空 ref 按 v4（保守——宁可按旧口径描述，不虚构 v5 断代）。
+func p2pcWireVersion(ref string) string {
+	sv, ok := parseSemver(ref)
+	if !ok {
+		return "v4"
+	}
+	if sv.major > 0 || sv.minor >= 12 {
+		return "v5"
+	}
+	return "v4"
 }
 
 // trainMajor 取列车号的主版本号（非语义化版本返回 ok=false）。

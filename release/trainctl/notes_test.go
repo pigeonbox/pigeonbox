@@ -163,3 +163,49 @@ func TestNotesCarries700BreakingSection(t *testing.T) {
 		t.Error("6.x notes 不应渲染 7.0.0 的破坏清单")
 	}
 }
+
+// TestNotesWireV5WhenBundled 随包 p2pc 抬到 v0.12.0+（wire v5）后，发货 notes
+// 必须切到「本车起 NAS 包也讲 v5」口径；仍钉 v4 时保留「没把 v5 推进」的诚实
+// 说明。两套文案由 terminal.p2pc_ref 驱动，禁止写死（2026-12-18 切换预备）。
+func TestNotesWireV5WhenBundled(t *testing.T) {
+	tf := notesTrainFile("v7.8.0")
+	tf.m["terminal.p2pc_ref"] = "v0.13.0"
+	notes := cmdNotes(tf, "v7.8.0")
+	for _, want := range []string{
+		"NAS 三端随带 v0.13.0（wire v5）",
+		"随包 p2pc 已抬到 v0.13.0（wire v5）",
+		"本车起 NAS 三端随带的 PigeonBeam 也讲 v5",
+		"直传双端须同升到 ≥ v0.12.0",
+	} {
+		if !strings.Contains(notes, want) {
+			t.Errorf("v5 随包 notes 缺 %q", want)
+		}
+	}
+	for _, banned := range []string{
+		"本次没有把 v5 推进 NAS 包",
+		"随包 p2pc 仍为",
+	} {
+		if strings.Contains(notes, banned) {
+			t.Errorf("v5 随包 notes 不应再出现 %q（口径写反）", banned)
+		}
+	}
+
+	// 负对照：仍钉 v4 时必须保持旧口径（防分支写反/判据恒绿）。
+	old := cmdNotes(notesTrainFile("v7.7.0"), "v7.7.0")
+	if !strings.Contains(old, "随包 p2pc 仍为 v0.9.2（wire v4）") {
+		t.Error("v4 钉版 notes 必须保留「随包 p2pc 仍为 ...（wire v4）」")
+	}
+	if !strings.Contains(old, "NAS 三端随带 v0.9.2（wire v4）") {
+		t.Error("v4 钉版 notes 表格必须标注 wire v4")
+	}
+
+	if got := p2pcWireVersion("v0.12.0"); got != "v5" {
+		t.Errorf("v0.12.0 应为 wire v5，got %s", got)
+	}
+	if got := p2pcWireVersion("v0.11.0"); got != "v4" {
+		t.Errorf("v0.11.0 应为 wire v4，got %s", got)
+	}
+	if got := p2pcWireVersion(""); got != "v4" {
+		t.Errorf("空 ref 保守按 v4，got %s", got)
+	}
+}

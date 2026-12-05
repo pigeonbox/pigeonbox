@@ -93,7 +93,30 @@ python3 scripts/version_distribution.py --json collected/   # 机器读
   没开上报的实例不会出现在分布里——分布回答「开启上报的实例里版本占比」，
   不是全网绝对数。
 
-## 4. 相关文档
+## 4. 请求被掐断 / 502 的现场判读（7.5.0 起，core#247）
+
+反代（frontend 容器内 nginx）与被代理的后端对「请求没走完」各有一次可见性：
+
+| 层 | 现场 | 说明 |
+|---|---|---|
+| nginx | access log 一条 `502`（或客户端收到 502） | 通用 API 块的 `proxy_read_timeout` 为 **180s**（7.5.0 起；原 60s），超过即断；`/share/download` `/chunk/` `/api/v1/presign` `/anonymous/download` 走流式块（3600s），不在此列 |
+| 后端 | 日志 `http conn interrupted`（Info） | 连接层兜底（hertz 在请求体读取阶段被掐断时不进中间件链 ⇒ AccessLog 零记录）。字段：`phase`（read/write）、`ip`、`bytes_read`、`bytes_written`、`err_class`、`err`；每连接最多一行 |
+| 指标 | `http_conn_interrupt_total{phase,class}` | 与日志同源计数（Prometheus）；类别值域见 `docs/SLO.md` §6.1 |
+
+判读口径：
+
+- **`err_class` 枚举**：`eof`（对端关闭）、`unexpected_eof`（请求/响应中途断）、
+  `peer_reset`（RST）、`peer_broken_pipe`（写响应时对端已关）、`timeout`、
+  `local_closed`、`other`。
+- **「请求体传到一半被掐断」的特征**：`phase=read`、`err_class=eof`、`bytes_written=0`
+  ——后端从未回过包、读已传了若干字节。Info 级会直接打印这一条；**回包后的空闲关闭
+  只记 Debug**，避免刷屏。
+- **有后端日志 ⇒ 请求确实到了后端**；只有 nginx 502 而后端无任何行（含 access log）
+  ⇒ 请求死在代理层或更早（DNS/连接建立/客户端），不是后端处理问题。
+- PigeonBeam 自己的三端日志与 `p2pc doctor` 见 p2p 仓 `docs/TROUBLESHOOTING.md`；
+  产品自检入口仍是 `pb doctor` 与 `/admin/diagnostics`（§1）。
+
+## 5. 相关文档
 
 - `docs/METRICS.md`：跨仓质量看板与指标口径（issue 分类/Triage 三态）；
 - `docs/SLO.md`：服务可用性 SLO 与错误预算基线；

@@ -164,6 +164,10 @@ go run . compat --markdown   # 渲染 Markdown 表（带层级，贴 docs / 发�
 go run . preflight TRAIN=x.y.z   # 发车六道闸（第六道 = 本矩阵）
 ```
 
+> 跨大版本格点（major-cross）的证据用演练的显式旧车次入口产出：
+> `bash scripts/upgrade-drill.sh --train <当前车> --from <旧车次>`（drill 默认只自动跑
+> N-1/N-2；跑法与 workflow 参数见 [upgrade-matrix.md](upgrade-matrix.md) §5）。
+
 判红口径（`--check` 与发车闸同源）：矩阵**不自洽**（含 `level` 缺失/越界）
 ⇒ 判红；红灯格点 ⇒ 判红；缺格 ⇒ 判红；`unverified` ⇒ 只报黄。
 

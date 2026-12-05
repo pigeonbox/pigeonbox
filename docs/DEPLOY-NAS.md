@@ -5,7 +5,7 @@ PigeonBox 在 NAS 上的六种交付形态。**飞牛 / OpenWrt·iStoreOS / 威�
 **3.0.0 起两处行为变了**（存量实例不受影响）：
 
 - **不再有 `admin/admin123`**。所有形态都改为「打开站点走 `/setup` 首启向导当场建号」——装完打开 `http://NAS的IP:12345` 就能用，不需要先想好管理员密码。想无人值守再在 `.env` 预置 `PB_ADMIN_PASSWORD`。
-- **设备直传（P2P 直传）已从 Box 拆出为独立应用 [PigeonBeam](https://github.com/pigeonbox/p2p)**（信鸽直传）。Box 侧只保留**联邦面**（跨站取件、邀请信封）。原生三包（fnos/qnap/openwrt）仍随包带 p2pc 二进制，那是给 PigeonBeam 用的。
+- **设备直传（P2P 直传）已从 Box 拆出为独立应用 [PigeonBeam](https://github.com/pigeonbox/p2p)**（信鸽直传）。Box 侧只保留**联邦面**（跨站取件、邀请信封）。原生三包（fnos/qnap/openwrt）仍随包带 p2pc 二进制，那是给 PigeonBeam 用的：随包钉版 **v0.11.0（wire v4，7.4.0 起）**，与列车脱钩、仅在显式 `--set p2pc_ref=` 时手动抬；独立下载的 Latest 是 wire v5，双端须同版本线（见 UPGRADE.md）。
 
 管理后台「系统配置 → 联邦」分区可热启停跨站联邦（standalone 部署专属）。
 

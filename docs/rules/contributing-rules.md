@@ -27,10 +27,13 @@
 - **破坏性变更升主版本**：删/改名字段、改错误码语义、wire 协议 ⇒ 主版本 +1；
   contracts 先发版，core 再升 require；p2p wire 破坏性变更双端须同版。
 - **钉版**：thrift v0.13.0 由 contracts 以 `require` 传递，下游**不要** replace；
-  core 显式钉 `bytedance/sonic v1.15.0`（hertz 声明版在 go1.27/arm64 有 linkname 错误）。
-- **Go 工具链地板**：全模块统一 go minor + `toolchain` 地板（以各仓 go.mod 为准）；
-  CI 的 setup-go 用**浮点 minor**（如 `"1.26"`）+ job 级显式 `GOTOOLCHAIN: auto`，
-  地板由 go.mod 的 toolchain 行保证；**setup-go v6+ 勿合**（**v6.0.0 起**强制
+  `bytedance/sonic` 地板 **≥ v1.15.5**（当前作为间接依赖在位，不再「显式钉」）——
+  历史上 hertz 声明的 v1.15.0 在 go1.27/arm64 有 linkname 错误，**2026-12-05 在
+  go1.27.4 下探针复验 core/server build+vet 全过**；不得降回 < v1.15.5。
+- **Go 工具链地板**：全模块统一 `go 1.27.0` + `toolchain go1.27.4`（2026-12-05 起；
+  以各仓 go.mod 为准）；CI 的 setup-go 必须**精确钉 patch**（如 `"1.27.4"`——浮动
+  minor 判红，`check-go-version-floor.sh` 机判）+ job 级显式 `GOTOOLCHAIN: auto`；
+  **setup-go v6+ 勿合**（**v6.0.0 起**强制
   `GOTOOLCHAIN=local`——v6.0.0 breaking PR#460「Configure environment to avoid
   toolchain installs」，v7 原文写法是历史口径：dependabot 一贯直接提最新版，
   v6 从未被提过；2026-11-29 实证后按真实行为改口径，dependabot ignore 同步拦

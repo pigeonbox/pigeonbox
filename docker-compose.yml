@@ -53,6 +53,9 @@ services:
       - PB_SETUP_TOKEN=${PB_SETUP_TOKEN:-}
       # 对外完整地址(反代/子路径部署生成分享链接用),直连可留空
       - PB_SERVER_BASE_URL=${PB_SERVER_BASE_URL:-}
+      # 二级路径部署前缀(如 /filecodebox,空=根路径): 与 frontend 的
+      # PB_BASE_PATH 同源, 由 .env 的 PB_BASE_PATH 一处配置两端
+      - PB_SERVER_BASE_PATH=${PB_BASE_PATH:-}
       # 可信代理 CIDR(逗号分隔);反代部署必填,直连留空
       - PB_TRUSTED_PROXIES=${PB_TRUSTED_PROXIES:-}
       # Redis:匿名取件码映射/预签名/分布式限流/JWT 黑名单依赖。
@@ -136,6 +139,8 @@ services:
       # 反代上游 = 本编排的后端服务(与镜像 envsubst 默认值一致,显式写出便于理解)
       - BACKEND_HOST=pigeonbox
       - BACKEND_PORT=12345
+      # 二级路径部署前缀(空=根路径): 与后端 PB_SERVER_BASE_PATH 同源
+      - PB_BASE_PATH=${PB_BASE_PATH:-}
       # nginx 反代体积上限——**物理防线,不是业务上限**。
       # 业务上限(单文件最大体积)在服务端:管理后台「上传与分享 → 单文件上限」
       # (upload.max_file_size,presign init 阶段即拒,错误码 10010,零流量)。

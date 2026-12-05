@@ -61,6 +61,22 @@ docker compose --profile nginx up -d     # 占用宿主 80(PB_HTTP_PORT 可改)
 
 HTTPS / 子路径部署:模板 `deploy/nginx/nginx.conf` 内置了 443 server 块与 `/pb/` 子路径前缀改写的完整注释示例,取消注释、挂载证书即可,此处不重复。该文件头部还有 `client_max_body_size` 与后端 `upload.upload_size / max_file_size / chunk_size` 的三处配平说明,调上传上限前先读。
 
+### 二级路径部署（挂到 `/filecodebox/` 这类前缀下）
+
+两种方式,按外层代理能否剥前缀二选一:
+
+| 方式 | 适用 | 做法 |
+|---|---|---|
+| **A. 外层剥前缀**（默认可用） | nginx `proxy_pass http://…/;` / 现有 `/pb/` 模板 | 外层把 `/pb/xxx` 重写成 `/xxx` 再转发;前端 hash 路由 + 运行时 `appBase()` 自动识别前缀,零配置。把 `PB_SERVER_BASE_URL` 配成含前缀的完整地址(`https://example.com/pb`) |
+| **B. 原样透传前缀**（新） | K8s ingress / 代理不便 rewrite | `.env` 设 `PB_BASE_PATH=/filecodebox`（compose 同时注入 server 的 `PB_SERVER_BASE_PATH` 与 frontend 的 `PB_BASE_PATH`）,`PB_SERVER_BASE_URL=https://example.com/filecodebox`;页面入口 `https://example.com/filecodebox/` |
+
+方式 B 的边界(2026-12-05 落地):
+
+- 探针**不跟**前缀:`/health` `/live` `/ready` `/readyz` `/ping` 恒在根路径,K8s probe / 监控抓取无需迁移;
+- `server.base_path` 仅启动期生效,改后重启;
+- 前端镜像以相对 base 构建 + 运行时前缀推导,无需按前缀重新构建;
+- 裸二进制部署用 `--config`/`PB_SERVER_BASE_PATH` 即可获得同一能力(静态资源与 SPA 回退跟随前缀)。
+
 数据面路径相关的路由(下载/分片/预签名)已在模板中关闭缓冲并放宽超时,大文件不再占用 nginx 缓冲区,慢速客户端不会被 60s 默认超时切断。
 
 ## 数据、备份与升级

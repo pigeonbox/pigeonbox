@@ -63,7 +63,6 @@ type SupportLine struct {
 // PigeonBeamPolicy 是 PigeonBeam 协议兼容周期声明（与 p2p 仓版本线对齐）。
 type PigeonBeamPolicy struct {
 	WireProtocol   string `json:"wire_protocol"`
-	WireFloor      string `json:"wire_floor"`
 	P2PPin         string `json:"p2p_pin"`
 	NMinusOneSince string `json:"n_minus_one_since"`
 	CompatUntil    string `json:"compat_until"`
@@ -301,7 +300,7 @@ func RenderPigeonBeamBlock(p *SupportPolicy) string {
 	b.WriteString(supportBeamBegin + "\n")
 	b.WriteString("| 项 | 当前值 | 依据 |\n")
 	b.WriteString("|---|---|---|\n")
-	fmt.Fprintf(&b, "| wire 协议 | **%s**（floor %s） | p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明；`internal/client/protocol.go` `checkVersion` 严格等值 |\n", p.Pigeonbeam.WireProtocol, p.Pigeonbeam.WireFloor)
+	fmt.Fprintf(&b, "| wire 协议 | **%s**（无 floor 协商；异版即拒） | p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明；p2p 仓 `internal/client/protocol.go` 的 `checkVersion` 严格等值 |\n", p.Pigeonbeam.WireProtocol)
 	fmt.Fprintf(&b, "| p2p 版本线 | **%s** | `release/train.yaml` `lib.p2p`；p2p 仓对应 tag 的 Release |\n", p.Pigeonbeam.P2PPin)
 	fmt.Fprintf(&b, "| N-1 协商窗口 | **自 p2p %s 起，已于 wire v5 废止（2026-11-30）** | 原 Phase 2① 区间协商 `{proto, floor}` 与「必须双格式」约束随「轻装上阵」一并删除；负对照 p2p `TestNoVersionCompatSneaksBack`（把区间协商加回来必红） |\n", p.Pigeonbeam.NMinusOneSince)
 	fmt.Fprintf(&b, "| wire 兼容承诺 | **至少到 %s** | 与当前产品线同窗口；兼容期只延长不缩短。v4 客户端兼容承诺已随 N-1 废止作废，异版对端改为协商层可读拒绝 |\n", p.Pigeonbeam.CompatUntil)

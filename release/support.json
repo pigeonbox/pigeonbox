@@ -176,7 +176,6 @@
   ],
   "pigeonbeam": {
     "wire_protocol": "v5",
-    "wire_floor": "v5",
     "p2p_pin": "v0.13.0",
     "n_minus_one_since": "v0.7.1",
     "compat_until": "2027-06-03",

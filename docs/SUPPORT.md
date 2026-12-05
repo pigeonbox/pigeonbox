@@ -82,7 +82,7 @@ PigeonBeam（信鸽直传）是独立应用，wire 协议与 p2p 仓版本线绑
 <!-- support-beam:begin -->
 | 项 | 当前值 | 依据 |
 |---|---|---|
-| wire 协议 | **v5**（floor v5） | p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明；`internal/client/protocol.go` `checkVersion` 严格等值 |
+| wire 协议 | **v5**（无 floor 协商；异版即拒） | p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明；p2p 仓 `internal/client/protocol.go` 的 `checkVersion` 严格等值 |
 | p2p 版本线 | **v0.13.0** | `release/train.yaml` `lib.p2p`；p2p 仓对应 tag 的 Release |
 | N-1 协商窗口 | **自 p2p v0.7.1 起，已于 wire v5 废止（2026-11-30）** | 原 Phase 2① 区间协商 `{proto, floor}` 与「必须双格式」约束随「轻装上阵」一并删除；负对照 p2p `TestNoVersionCompatSneaksBack`（把区间协商加回来必红） |
 | wire 兼容承诺 | **至少到 2027-06-03** | 与当前产品线同窗口；兼容期只延长不缩短。v4 客户端兼容承诺已随 N-1 废止作废，异版对端改为协商层可读拒绝 |

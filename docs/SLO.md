@@ -223,8 +223,17 @@ SLO 是**时间窗口内的用户视角**，两者不互相替代。一次人为
 2. 对应 `http_requests_total{path,status}` 的路径/状态分布；
 3. `/admin/diagnostics` 与日志中的 DB/Redis/存储/GC 线索。
 
+### 6.1 非 SLO 的解释性指标
+
+以下指标**不设目标、不计错误预算**，只用于排障定位——不要拿它做 SLO 或燃烧率告警：
+
+| 指标 | 标签 | 用途 |
+|---|---|---|
+| `http_conn_interrupt_total` | `phase∈{read,write}` · `class∈{eof,unexpected_eof,peer_reset,peer_broken_pipe,timeout,local_closed,other}` | 连接在响应完成前被掐断/重置的计数（7.5.0 起，core#247）。与后端日志 `http conn interrupted` 同源；`peer_reset`/`peer_broken_pipe` 突增通常是对端主动断开（如反代 `proxy_read_timeout` 掐断），`eof` 且 `bytes_written=0` 是「请求体传到一半对端关闭」的特征 |
+
 ## 7. 变更记录
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-05 | 新增 §6.1 解释性指标 `http_conn_interrupt_total`（core#247；7.5.0 起）与 `http conn interrupted` 日志判读入口（docs/DIAGNOSTICS.md §4） |
 | 2026-11-16 | 首版：SLO-1/2/3 基线 + 燃烧率告警；GC/备份恢复/升级成功率列为未埋点缺口 |

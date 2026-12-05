@@ -159,6 +159,10 @@ bash scripts/upgrade-drill.sh --platforms synology
 # 等产物就位（发布后演练的前置闸；超时响亮失败）
 bash scripts/upgrade-drill.sh --wait-artifacts
 python3 scripts/upgrade_matrix.py wait-artifacts --root . --train 6.6.0 --timeout 1800
+
+# 跨大版本（major-cross）取证：drill 默认只自动跑「已发车次表」的 N-1/N-2，
+# 跨大版本要显式指定旧车次（2026-12-05 起；workflow_dispatch 同参数，且不做按车次去重）
+bash scripts/upgrade-drill.sh --train 7.4.0 --from 6.11.0
 ```
 
 env 覆盖见各脚本头部注释（`UPGRADE_MATRIX_*` / `UPGRADE_MIGRATION_*` / `UPGRADE_DRILL_*`）。

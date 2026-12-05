@@ -16,6 +16,7 @@
 | `PB_HTTP_PORT` | 80 | compose 编排：仅 `--profile nginx` 启用时 nginx 反代容器的宿主端口 |
 | `PB_CSP_CONNECT_SRC` | `'self'` | compose 编排：frontend 容器内 nginx 的 CSP `connect-src`（注入为 `CSP_CONNECT_SRC`）。**浏览器预签名直传**会把文件 PUT 到对象存储域名（S3/MinIO/OSS…）；默认只允许同源 ⇒ 跨域 PUT 被 CSP 拦成 violation，而 curl 冒烟完全测不出（frontend#169）。用对象存储直传时追加域名，如 `"'self' https://minio.example.com"`。⚠️ 禁止填 `*` 或裸 `http:`（等于取消该防线；门禁 `check-csp-connect-src.sh` 会拦） |
 | `PB_MAX_BODY_SIZE` | 8192m | compose 编排：frontend 容器内 nginx 的 `client_max_body_size`。**这是物理防线，不是业务上限**——单文件上限由服务端 `upload.max_file_size` 决定（管理后台「上传设置」在线可配，presign init 阶段即拒超限文件，错误码 10010，零流量）。⚠️ 本值必须 **≥** 服务端 `upload.max_file_size`，否则 nginx 会先拒成 413、业务上限形同虚设（2026-10-23 真机事故：nginx 写死 1024m + 后端不限 ⇒ 3.19GiB 文件传一半被拒）。与后端业务层的 `PB_UPLOAD_SIZE` 是**两个近义名分管不同层**：本变量管 HTTP 请求体能不能过 nginx，`PB_UPLOAD_SIZE` 管后端收不收得上 |
+| `PB_BASE_PATH` | 空 | compose 编排：二级路径部署前缀（如 `/filecodebox`）。一处配置同时注入 server 的 `PB_SERVER_BASE_PATH` 与 frontend 的 `PB_BASE_PATH`；两值必须一致。非空时页面入口变为 `https://host<前缀>/`，探针仍在根路径 |
 
 ## 敏感项（生产必设）
 
@@ -40,6 +41,7 @@
 | `PB_SERVER_PORT` / `PORT` | 12345 | 监听端口 |
 | `PB_SERVER_MODE` | release | debug / release（release 视为生产）。镜像与仓库配置模板 `server/configs/config.yaml` 默认即 release；排障时可临时改 debug |
 | `PB_SERVER_BASE_URL` / `BASE_URL` | 空 | 对外访问地址（分享链接生成用） |
+| `PB_SERVER_BASE_PATH` | 空 | 二级路径部署前缀（如 `/filecodebox`，空=根路径）。全站路由/静态/SPA 回退挂到该前缀；**探针不跟**（`/health` `/live` `/ready` `/readyz` `/ping` 恒在根路径）。仅启动期生效。前端容器需同值设 `PB_BASE_PATH`（compose 两者由 `.env` 的 `PB_BASE_PATH` 一处驱动）；`PB_SERVER_BASE_URL` 应同时包含该前缀（如 `https://host/filecodebox`），否则生成的分享链接缺前缀 |
 | `PB_HEALTH_PORT` | 空 | 覆盖容器 HEALTHCHECK 探测端口（server#136）。空=按 `/tmp/pb-health-port`（entrypoint 写入的实际端口）→ `PB_SERVER_PORT`/`PORT` → 配置 `server.port` → `PB_DEFAULT_PORT` 解析 |
 | `PB_DEFAULT_PORT` | 12345 | 镜像构建期默认端口（Dockerfile `ARG`，必须与 `server/configs/config.yaml` 的 `server.port` 一致；`EXPOSE` 与 HEALTHCHECK 默认值跟随此变量） |
 | `PB_HEALTH_PORT_FILE` | `/tmp/pb-health-port` | entrypoint 写入实际监听端口的文件路径（server#136；HEALTHCHECK 读取同文件，一般无需修改） |

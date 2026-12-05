@@ -217,7 +217,7 @@ p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明。
 - **观测增强（core#247）**：后端连接层新增 `http conn interrupted` 日志与
   `http_conn_interrupt_total{phase,class}` 指标（被反代/客户端掐断的请求不再零记录）；
   反代通用 API 读超时 60s → 180s。判读方法见 `docs/DIAGNOSTICS.md` §4。
-- 库线：core **v0.53.0** · frontend-core v0.26.0 · p2p v0.13.0（随包 p2pc v0.11.0）。
+- 库线：core **v0.54.0** · frontend-core v0.26.0 · p2p v0.13.0（随包 p2pc v0.11.0）。
 
 ### 7.4.0（随包 p2pc → v0.11.0 · 零破坏）
 

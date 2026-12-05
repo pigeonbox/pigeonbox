@@ -53,6 +53,7 @@ helm upgrade --install pigeonbox pigeonbox/pigeonbox \
 - SQLite + 本地存储保持 `replicaCount: 1`；切到外部 MySQL/Postgres + S3/WebDAV 后才考虑多副本，多副本建议启用 Redis 并设 `config.rate_limit.use_redis: true` 让限流计数跨实例共享（chart 2.0+ 拆分模式下自动注入）。
 - Ingress 挂 TLS 时设置 `config.server.base_url` 为对外完整地址（分享链接生成用）；启用 S3 直传/直下需给存储桶配置 CORS。
 - 自接内网 MinIO/WebDAV 场景需设置 `config.security.ssrf.allow_private_networks: true`（或 env `PB_SSRF_ALLOW_PRIVATE=true`）放行私网端点；启用内置 SeaweedFS 时 chart 已自动注入，无需手动设置。
+- **二级路径部署**（整站挂到 `/filecodebox/` 这类前缀）：`frontend.basePath` 与 `config.server.base_path` 配**同值**，`config.server.base_url` 设成含前缀的完整地址（如 `https://host/filecodebox`），Ingress path 建议收窄到同前缀。nginx 与后端都按同一前缀原样透传（不依赖 rewrite）；健康探针仍走根路径 `/live`、`/readyz`，无需改 probe。
 
 ## 多副本拆分（replicaCount > 1）
 
@@ -86,5 +87,6 @@ helm upgrade --install pigeonbox pigeonbox/pigeonbox \
 | `secret.adminPassword` | 管理员密码（`PB_ADMIN_PASSWORD`）；留空自动随机生成并跨升级复用 | `""` |
 | `secret.extra` | 其他任意 `PB_*` 键值对（如 `PB_PRESIGN_SIGNING_KEY`） | `{}` |
 | `trustedProxies` | 可信代理网段 CIDR 列表（`PB_TRUSTED_PROXIES`） | `[]` |
+| `frontend.basePath` | 二级路径部署前缀（与 `config.server.base_path` 同值；空=根路径） | `""` |
 
 > 环境变量优先级高于配置文件：敏感项一律走 `secret.*`，`config.*` 只放非敏感配置。变量含义见[环境变量参考](./environment)。

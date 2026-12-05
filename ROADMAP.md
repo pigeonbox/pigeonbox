@@ -166,29 +166,28 @@
 > `miniredis.Restart()` 的 error ⇒ Redis 根本没恢复时用例会「红」在错误的语义上（假绿）
 > ⇒ 改为返回 error，恢复失败必须显式红。
 
-### 仍未关闭（如实登记，不粉饰）
+### 仍未关闭（如实登记，不粉饰；2026-12-05 按实测销账）
 
-**外部条件阻塞**（需真机 / 凭据 / 送审，代码侧推不动）：
+**外部条件阻塞**（需真机 / 凭据 / 送审，代码侧推不动）——**2026-11-30 已按「关闭 ≠ 验收通过」
+口径关单**（各单留言附具体重开条件，`external-blocked` 标签保留检索；**验收仍是欠账**，条件到位即 reopen）：
 
-- [hub#240](https://github.com/pigeonbox/pigeonbox/issues/240) 真机验收与分发清单；
-- [openwrt#110](https://github.com/pigeonbox/openwrt/issues/110) iStore 真机复验；
-- [terramaster#99](https://github.com/pigeonbox/terramaster/issues/99) TOS 7 待凭据 + 真机；
-- [ugreen#132](https://github.com/pigeonbox/ugreen/issues/132) UPK 送审 + 真机。
+- ~~[hub#240](https://github.com/pigeonbox/pigeonbox/issues/240) 真机验收与分发清单~~（关闭，非验收通过）；
+- ~~[openwrt#110](https://github.com/pigeonbox/openwrt/issues/110) iStore 真机复验~~（关闭，非验收通过）；
+- ~~[terramaster#99](https://github.com/pigeonbox/terramaster/issues/99) TOS 7 待凭据 + 真机~~（关闭，非验收通过）；
+- ~~[ugreen#132](https://github.com/pigeonbox/ugreen/issues/132) UPK 送审 + 真机~~（关闭，非验收通过）。
 
-**已知产品缺口**（已登记在案，**本轮未修**）：
+**已知产品缺口**（2026-12-05 现状）：
 
 - **SSRF 拨号期 TOCTOU**：端点主机名校验只做一次，存储后端连接时**无拨号期复判**
-  ⇒ 存在 DNS 重绑定窗口；
-- **远端 presign 孤儿清理在 S3/WebDAV 后端几乎扫不到对象 ⇒ 孤儿永久泄漏**
-  （本轮 L3 集成用例挖出）；
-- **WebDAV 分片合并全量进内存**且不受 `MaxWholeReadBytes` 约束；
-- **目录配额的跨副本并发**（同既有账本边界，彻底收口需 DB 侧序列化点）；
+  ⇒ 存在 DNS 重绑定窗口 —— 已立单 [core#250](https://github.com/pigeonbox/core/issues/250)；
+- **WebDAV 分片合并全量进内存**且不受 `MaxWholeReadBytes` 约束 + 每次写先 `MkdirAll`
+  —— 已立单 [core#251](https://github.com/pigeonbox/core/issues/251)；
+- **目录配额的跨副本并发**（同既有账本边界，彻底收口需 DB 侧序列化点；与「多副本预留不排期」绑定）；
 - **desktop 不做 N-1/N-2 脚本化升级演练**（安装包形态 + OS 托管数据目录）；
-- **取件通知去重是读-判-写**（6.7.0 的 L5 审计查出）：`app/share/service.go` 的
-  `UpdateColumns` 无条件覆盖 ⇒ 并发风暴下 owner 收 N 条重复通知，且零测试覆盖
-  （修复方向：条件更新 CAS）；
-- **`SetPickupCode` 无 CAS**（6.7.0 的 L5 审计查出）：`repo/db/dao/filecode_pickup_charge.go`
-  ⇒ 并发铸造同一分享只有最后一个码落库，前面的成「幽灵码」（KV 清空即失联）。
+- ~~远端 presign 孤儿清理在 S3/WebDAV 后端几乎扫不到对象 ⇒ 孤儿永久泄漏~~ —— **2026-11-30 已修**
+  （[core#243](https://github.com/pigeonbox/core/pull/243)：共享递归器 + Key 归一 + 删除前二次确认）；
+- ~~取件通知去重读-判-写 / `SetPickupCode` 无 CAS~~ —— **2026-11-29 已修**
+  （[core#241](https://github.com/pigeonbox/core/pull/241)：`ClaimNotifyWindow` 原子认领 + 铸码 CAS；L5 真并发测试随行）。
 
 ### 前序规划稿：2026-11-14 四批次（已执行完毕，交付记录见下）
 

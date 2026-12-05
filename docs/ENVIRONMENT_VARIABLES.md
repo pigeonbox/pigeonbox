@@ -199,6 +199,12 @@ p2pc 的**直传策略**（中继回退的触发条件与延迟）另有四个�
 
 另：p2pd（守护进程）的全部配置键支持 `PB_P2P_<键名>` 环境变量覆盖（viper env 前缀，`.`→`_`，如 `server.port` → `PB_P2P_SERVER_PORT`，见 p2p 仓 `internal/config/config.go`）——**上面那四个 `PB_P2P_DIRECT_*` 不在其列**（客户端专用，不是 p2pd 配置键）。
 
+PigeonBeam 三端（p2pd / p2pc / p2pc-web）的日志级别另有一个**专用**变量（p2p v0.13.0 起）：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `PB_P2P_LOG_LEVEL` | `info` | 三端共用的日志级别：`debug` / `info` / `warn` / `error`（大小写与首尾空白归一）。作为 p2pd `log.level` 与 p2pc / p2pc-web `--log-level` 的缺省值；**非法值启动即拒**，不静默回退（拼错零告警是 p2p#38 的教训）。读取点 p2p 仓 `internal/logx` |
+
 ## 部署模式（deployment，多副本拆分）
 
 同一镜像三种运行模式：`standalone` 单进程全功能（默认，即历史形态）；`public` 公开面副本（可多实例横向扩容，只读配置 + 订阅管理端变更广播）；`admin` 管理面单实例（管理路由 + 后台任务 + DB 迁移 + 配置唯一写者）。public/admin 硬约束：`database.driver` 必须为 mysql/postgresql、Redis 必配（变更广播依赖）、federation 自动降级关闭（节点身份是进程级的）。详见 `docs/specs/2026-10-06-multi-replica-deployment-modes.md`。

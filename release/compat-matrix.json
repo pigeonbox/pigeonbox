@@ -1,6 +1,6 @@
 {
   "schema": "2",
-  "updated": "2026-11-18",
+  "updated": "2026-12-05",
   "cells": [
     {
       "platform": "desktop",
@@ -49,32 +49,32 @@
     {
       "platform": "fnos",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）；fnOS 原生 device 级两腿待补（10.10.30.253 卡 root 提权口径）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=fnos level=artifact）；产物 pigeonbox.fpk（双架构合一包）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact",
+      "updated": "2026-12-05"
     },
     {
       "platform": "fnos",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）；fnOS 原生 device 级两腿待补（10.10.30.253 卡 root 提权口径）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=fnos level=artifact）；产物 pigeonbox.fpk（双架构合一包）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "fnos",
@@ -93,34 +93,30 @@
     {
       "platform": "openwrt",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
-        "amd64",
-        "arm64",
-        "armv7"
+        "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=openwrt level=hook）；产物 pigeonbox_7.2.0-1_aarch64_cortex-a53.ipk → pigeonbox_7.3.0-1_aarch64_cortex-a53.ipk（演练取首个匹配 ⇒ 只覆盖 aarch64_cortex-a53 变体，x86_64 / aarch64_generic 未演练）",
+      "updated": "2026-12-05"
     },
     {
       "platform": "openwrt",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
-        "amd64",
-        "arm64",
-        "armv7"
+        "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=openwrt level=hook）；产物 pigeonbox_7.2.0-1_aarch64_cortex-a53.ipk → pigeonbox_7.3.0-1_aarch64_cortex-a53.ipk（演练取首个匹配 ⇒ 只覆盖 aarch64_cortex-a53 变体，x86_64 / aarch64_generic 未演练）；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "openwrt",
@@ -140,32 +136,30 @@
     {
       "platform": "qnap",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
-        "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=qnap level=hook）；产物 PigeonBox_7.2.0_arm_64.qpkg → PigeonBox_7.3.0_arm_64.qpkg（演练取产物计划里首个匹配 ⇒ 只覆盖 arm64 变体，x86_64 包未演练）",
+      "updated": "2026-12-05"
     },
     {
       "platform": "qnap",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
-        "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=qnap level=hook）；产物 PigeonBox_7.2.0_arm_64.qpkg → PigeonBox_7.3.0_arm_64.qpkg（演练取产物计划里首个匹配 ⇒ 只覆盖 arm64 变体，x86_64 包未演练）；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "qnap",
@@ -184,8 +178,8 @@
     {
       "platform": "synology",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
@@ -193,14 +187,14 @@
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=synology level=hook）；产物 pigeonbox_7.2.0-0001.spk → pigeonbox_7.3.0-0001.spk（noarch，架构无关）",
+      "updated": "2026-12-05"
     },
     {
       "platform": "synology",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
@@ -208,8 +202,8 @@
       "deploy": "native",
       "status": "verified",
       "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；钩子实跑，业务数据逐字未变 + 版本已更新 + 回滚点在位且与升级前业务库逐字一致（hub 升级演练 run 46811251098，DRILL_LEVEL platform=synology level=hook）；产物 pigeonbox_7.2.0-0001.spk → pigeonbox_7.3.0-0001.spk（noarch，架构无关）；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "synology",
@@ -228,32 +222,32 @@
     {
       "platform": "terramaster",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=terramaster level=artifact）；产物 pigeonbox-terramaster-7.2.0.zip → pigeonbox-terramaster-7.3.0.zip（编排壳，架构无关）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact",
+      "updated": "2026-12-05"
     },
     {
       "platform": "terramaster",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=terramaster level=artifact）；产物 pigeonbox-terramaster-7.2.0.zip → pigeonbox-terramaster-7.3.0.zip（编排壳，架构无关）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "terramaster",
@@ -272,32 +266,32 @@
     {
       "platform": "ugreen",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.2.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.8.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.2.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=ugreen level=artifact）；产物 pigeonbox-ugreen-7.2.0.zip → pigeonbox-ugreen-7.3.0.zip（编排壳，架构无关）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact",
+      "updated": "2026-12-05"
     },
     {
       "platform": "ugreen",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.0.0",
+      "to": "7.3.0",
       "arches": [
         "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
-      "level": "hook",
-      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：6.7.0→6.9.0；钩子实跑，回滚点与升级前业务库逐字一致（hub 升级演练 run 44366266203）",
-      "updated": "2026-11-18"
+      "level": "artifact",
+      "evidence": "制品级演练实跑（scripts/upgrade-drill.sh，真实包）：7.0.0→7.3.0；制品级换版：业务数据逐字未变 + 版本已更新；该平台无隔离可跑的钩子 ⇒ 无回滚点断言（hub 升级演练 run 46811251098，DRILL_LEVEL platform=ugreen level=artifact）；产物 pigeonbox-ugreen-7.2.0.zip → pigeonbox-ugreen-7.3.0.zip（编排壳，架构无关）。更正：此前登记为 hook 系笔误——演练自 11-18 的 run 44366266203 起对本平台恒报 artifact；7.1.0 跳号 ⇒ 隔一个已发车次即 7.0.0（minor 差 3），演练按已发车次表取旧车次",
+      "updated": "2026-12-05"
     },
     {
       "platform": "ugreen",

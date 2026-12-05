@@ -49,10 +49,12 @@
 #   UPGRADE_DRILL_WORK     隔离工作目录（默认 <hub>/.upgrade-drill-work）
 #   UPGRADE_DRILL_TRAIN    目标车号（默认：最后一辆已发货车次）
 #   UPGRADE_DRILL_PLATFORMS 要演练的平台（默认 synology,qnap,openwrt,fnos,ugreen,terramaster）
+#   UPGRADE_DRILL_FROM    显式旧车次（逗号分隔；默认空 = 按已发车次表自动取 N-1/N-2）
+#                          —— major-cross 等非相邻跨度的取证入口（--from 同义）
 #   UPGRADE_DRILL_NO_DOWNLOAD=1  只用缓存目录里已有的产物（离线复跑）
 #   UPGRADE_DRILL_WAIT_TIMEOUT  等产物就位的上限秒数（默认 1800）
 #
-# 用法: bash scripts/upgrade-drill.sh [--train <版本>] [--platforms <列表>] [--selfcheck]
+# 用法: bash scripts/upgrade-drill.sh [--train <版本>] [--platforms <列表>] [--from <车次[,车次]>] [--selfcheck]
 #       bash scripts/upgrade-drill.sh --wait-artifacts [--wait-timeout <秒>]
 set -uo pipefail
 
@@ -82,6 +84,7 @@ WORK="${UPGRADE_DRILL_WORK:-$DRILL_TMP/work}"
 TARGET_TRAIN="${UPGRADE_DRILL_TRAIN:-}"
 PLATFORMS="${UPGRADE_DRILL_PLATFORMS:-synology,qnap,openwrt,fnos,ugreen,terramaster}"
 NO_DOWNLOAD="${UPGRADE_DRILL_NO_DOWNLOAD:-0}"
+FROM_TRAINS="${UPGRADE_DRILL_FROM:-}"
 
 SELFCHECK=0
 WAIT_ARTIFACTS=0
@@ -94,8 +97,9 @@ cli_opt WAIT_ARTIFACTS --wait-artifacts
 cli_opt WAIT_TIMEOUT --wait-timeout "" 1
 cli_opt TARGET_TRAIN --train "" 1
 cli_opt PLATFORMS --platforms "" 1
+cli_opt FROM_TRAINS --from "" 1
 if ! cli_opts "$@"; then
-  echo "用法: $0 [--train <版本>] [--platforms <列表>] [--selfcheck] [--wait-artifacts] [--wait-timeout <秒>]" >&2
+  echo "用法: $0 [--train <版本>] [--platforms <列表>] [--from <车次[,车次]>] [--selfcheck] [--wait-artifacts] [--wait-timeout <秒>]" >&2
   exit 2
 fi
 
@@ -113,6 +117,8 @@ fail_flag=0
 # 层级结论计数（机器可读行 DRILL_LEVEL 的汇总面）
 LEVEL_HOOK=0
 LEVEL_ARTIFACT=0
+# 实际跑过 drill_one 的格数（收尾断言：0 格不算通过）
+DRILLED=0
 drill_fail() {
   log_error "$1"
   fail_flag=1
@@ -556,8 +562,28 @@ if [ -z "$PLAN_N" ]; then
   exit 1
 fi
 
-OLD_TRAIN_LIST=$(
-  python3 - "$ROOT" <<'PY'
+# 旧车次来源：
+#   · 缺省 —— 按**已发车次表**自动取 N-1 / N-2（git 历史里 state: shipped 的车次）；
+#   · --from / UPGRADE_DRILL_FROM —— 显式指定旧车次（逗号分隔）。major-cross 等
+#     非相邻跨度没有「相邻车次」可言，自动选取覆盖不到 ⇒ 走这个入口。
+#     跨度类别（N-1 / N-2 / major-cross）由登记方按 from/to 判定
+#     （release/compat-matrix.json），本脚本只产出结论。
+SPAN_TRAINS=()
+if [ -n "$FROM_TRAINS" ]; then
+  IFS=',' read -r -a FROM_ARR <<<"$(printf '%s' "$FROM_TRAINS" | tr -d ' ')"
+  for t in "${FROM_ARR[@]}"; do
+    case "$t" in
+      '' | *[!0-9.]*)
+        log_error "--from 含非法车次「${t}」（应为 X.Y.Z，多车次用逗号分隔）"
+        exit 2
+        ;;
+    esac
+    SPAN_TRAINS+=("$t")
+  done
+  log_info "矩阵：N=${TARGET_TRAIN}（当前车） / 显式旧车次=${SPAN_TRAINS[*]}（--from；不按 N-1/N-2 自动选取）"
+else
+  OLD_TRAIN_LIST=$(
+    python3 - "$ROOT" <<'PY'
 import subprocess
 import sys
 
@@ -583,18 +609,23 @@ for commit in [c for c in out.split() if c]:
 ships = [n for n, s in seen.items() if s == "shipped"]
 print(" ".join(ships[:3]))
 PY
-)
-OLD1=$(echo "$OLD_TRAIN_LIST" | awk '{print $2}')
-OLD2=$(echo "$OLD_TRAIN_LIST" | awk '{print $3}')
-if [ -z "$OLD1" ]; then
-  log_error "取不到 N-1 车次（已发货车次不足 2 辆）"
-  exit 1
+  )
+  OLD1=$(echo "$OLD_TRAIN_LIST" | awk '{print $2}')
+  OLD2=$(echo "$OLD_TRAIN_LIST" | awk '{print $3}')
+  if [ -z "$OLD1" ]; then
+    log_error "取不到 N-1 车次（已发货车次不足 2 辆）"
+    exit 1
+  fi
+  SPAN_TRAINS=("$OLD1")
+  [ -n "$OLD2" ] && SPAN_TRAINS+=("$OLD2")
+  log_info "矩阵：N=${TARGET_TRAIN}（当前车） / N-1=$OLD1 / N-2=${OLD2:-（无）}"
 fi
 
-log_info "矩阵：N=${TARGET_TRAIN}（当前车） / N-1=$OLD1 / N-2=${OLD2:-（无）}"
-
-for span_train in "$OLD1" "$OLD2"; do
-  [ -n "$span_train" ] || continue
+for span_train in "${SPAN_TRAINS[@]}"; do
+  if [ "$span_train" = "$TARGET_TRAIN" ]; then
+    drill_fail "旧车次 ${span_train} 与目标车次相同（--from 须早于 N=${TARGET_TRAIN}）"
+    continue
+  fi
   PLAN_OLD="$(plan_file "$span_train")"
   if [ -z "$PLAN_OLD" ]; then
     log_error "取不到 $span_train 的产物计划"
@@ -644,9 +675,15 @@ for span_train in "$OLD1" "$OLD2"; do
       continue
     fi
     drill_one "$plat" "$old_file" "$new_file" "$TARGET_TRAIN" || true
+    DRILLED=$((DRILLED + 1))
   done
 done
 
+# 一格都没演练（全部跳过）不算通过：静默跳过 = 没门禁。
+# --from 路径尤其容易撞上（旧车次的产物计划里缺某平台 ⇒ 逐平台 ⏳）⇒ 必须响亮失败。
+if [ "$DRILLED" -eq 0 ]; then
+  drill_fail "一格都没演练（旧车次=${SPAN_TRAINS[*]} 的产物计划里没有可演练的平台产物）"
+fi
 if [ "$fail_flag" -ne 0 ]; then
   log_error "发布后升级演练：至少一格不成立"
   exit 1

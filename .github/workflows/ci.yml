@@ -37,13 +37,13 @@ jobs:
       # 显式 auto:覆盖 setup-go v7 强制的 GOTOOLCHAIN=local ⇒ 将来 go.work /
       # go.mod 的 toolchain 地板再抬时,Go 能自动拉取而不是构建失败
       # (2026-10-26 实测:浮动 go-version 1.26 拿到 1.26.9,撞 go.work 的
-      #  go 1.26.10 地板 ⇒ 真机冒烟死在构建阶段,一条断言都没跑到)。
+      #  go 1.27.4 地板 ⇒ 真机冒烟死在构建阶段,一条断言都没跑到)。
       GOTOOLCHAIN: auto
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5；勿升 v7:强制 GOTOOLCHAIN=local,与 toolchain 地板冲突(job 里已显式 GOTOOLCHAIN=auto 覆盖)
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
       - name: go vet
         run: |
           (cd release/trainctl && GOWORK=off go vet ./...)
@@ -85,8 +85,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-26 实测（dependabot PR 分支失败日志）：workflow 用浮动
-      # go-version "1.26" ⇒ runner 拿到 1.26.9 < go.work 地板 1.26.10 ⇒
-      # 「go: ../go.work requires go >= 1.26.10」⇒ 真机冒烟死在**构建阶段**,
+      # go-version "1.26" ⇒ runner 拿到 1.26.9 < go.work 地板 1.27.4 ⇒
+      # 「go: ../go.work requires go >= 1.27.4」⇒ 真机冒烟死在**构建阶段**,
       # 一条断言都没跑到 ⇒ 发版门禁失效且红的原因与冒烟无关(噪声)。
       # 本门禁断言「所有 workflow 的 go-version 精确且 ≥ 地板」+「用 setup-go
       # 的 job 显式 GOTOOLCHAIN=auto」,并自带变异自证(改低版本 ⇒ 必红)。
@@ -159,7 +159,7 @@ jobs:
       #    另开 job 会改 CI 的 job 名列表 ⇒ 必须同步分支保护的 required checks。
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5；勿升 v7
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
       - name: 安装 shfmt（钉 v3.14.1）
         run: go install mvdan.cc/sh/v3/cmd/shfmt@v3.14.1
       - name: shfmt 格式门禁（全仓在库 shell 脚本，含自证）
@@ -558,7 +558,7 @@ jobs:
           path: qnap
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5；勿升 v7
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
       # 放行项每仓 1 处 = 主服务协程（panic 应带崩进程让 supervisor 重启它）
       - name: 禁裸 go（AST 级判定）
         run: bash scripts/check-no-bare-go.sh
@@ -672,7 +672,7 @@ jobs:
       # （「没扫到」≠「扫过且通过」）。
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5；勿升 v7
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
       - name: 支持策略/SLO 治理门禁（版本窗口 + 指标名 + 告警规则）
         env:
           REQUIRE_SOURCE_METRICS: "1"
@@ -722,14 +722,14 @@ jobs:
     env:
       # 显式 auto:覆盖 setup-go v7 强制的 GOTOOLCHAIN=local ⇒ toolchain 地板
       # 再抬时 Go 自动拉取,而不是「go: ../go.work requires go >= X」构建失败
-      # (2026-10-26 实录:go-version 浮动 1.26 → 实际 1.26.9 < 地板 1.26.10
+      # (2026-10-26 实录:go-version 浮动 1.26 → 实际 1.26.9 < 地板 1.27.4
       #  ⇒ 冒烟门禁死在构建阶段,一条断言都没跑到 ⇒ 发版门禁失效)。
       GOTOOLCHAIN: auto
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5；勿升 v7
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
       - name: 检出生态模块仓（冒烟要编 server，其依赖 contracts/core）
         run: |
           set -euo pipefail

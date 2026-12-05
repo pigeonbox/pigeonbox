@@ -36,7 +36,7 @@ chmod +x pb_linux_amd64 && sudo mv pb_linux_amd64 /usr/local/bin/pb
 :::
 
 ::: tip 需要 macOS / Windows？
-上表是各平台的官方预编译版本；本机源码构建也可以（需要 Go 1.26+）：
+上表是各平台的官方预编译版本；本机源码构建也可以（需要 Go 1.27+）：
 
 ```bash
 git clone https://github.com/pigeonbox/server.git && cd server

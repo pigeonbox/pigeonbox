@@ -94,16 +94,17 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 | 平台 | N-1 | N-2 | major-cross |
 |---|---|---|---|
 | desktop | ✅ device | ✅ device | ⬜ device |
-| fnos | ✅ artifact | ✅ artifact | ⬜ artifact |
-| openwrt | ✅ hook | ✅ hook | ⬜ hook |
-| qnap | ✅ hook | ✅ hook | ⬜ hook |
-| synology | ✅ hook | ✅ hook | ⬜ hook |
-| terramaster | ✅ artifact | ✅ artifact | ⬜ artifact |
-| ugreen | ✅ artifact | ✅ artifact | ⬜ artifact |
+| fnos | ✅ artifact | ✅ artifact | ✅ artifact |
+| openwrt | ✅ hook | ✅ hook | ✅ hook |
+| qnap | ✅ hook | ✅ hook | ✅ hook |
+| synology | ✅ hook | ✅ hook | ✅ hook |
+| terramaster | ✅ artifact | ✅ artifact | ✅ artifact |
+| ugreen | ✅ artifact | ✅ artifact | ✅ artifact |
 
 > 当前车 7.3.0。六个演练平台的 N-1（`7.2.0→7.3.0`）与 N-2（`7.0.0→7.3.0`）证据取自
-> hub 升级演练 run 46811251098；desktop 两格的 `to` 仍是 6.9.0（只能真机取证，未刷新 ⇒ 陈旧）；
-> major-cross 七格未验。
+> hub 升级演练 run 46811251098；major-cross（`6.11.0→7.3.0`）取自 `--from 6.11.0` 的
+> run 47487038129；desktop 两格的 `to` 仍是 6.9.0（只能真机取证，未刷新 ⇒ 陈旧）、
+> major-cross 未验。
 
 图例：✅ verified · ❌ failed · ⬜ unverified · — unsupported；
 层级：hook=钩子级 · artifact=制品级 · device=真机级。

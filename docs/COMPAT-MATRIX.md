@@ -89,7 +89,7 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 为什么 `unverified` 不判红：要求「全绿」才能发车，在矩阵刚建立时等价于永远发
 不了车——那会逼人填假绿。诚实登记 + 缺口判红，才是可持续的口径。
 
-## 当前矩阵（2026-12-05，当前车 7.4.0）
+## 当前矩阵（2026-12-05，当前车 7.5.0）
 
 | 平台 | N-1 | N-2 | major-cross |
 |---|---|---|---|
@@ -101,9 +101,9 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 | terramaster | ✅ artifact | ✅ artifact | ✅ artifact |
 | ugreen | ✅ artifact | ✅ artifact | ✅ artifact |
 
-> 当前车 7.4.0。六个演练平台的 N-1（`7.3.0→7.4.0`）与 N-2（`7.2.0→7.4.0`）证据取自
-> hub 升级演练 run 47491160824；major-cross（`6.11.0→7.4.0`）取自 `--from 6.11.0` 的
-> run 47491221202；desktop 三格只能真机取证（N-1/N-2 的 `to` 停在 6.9.0 ⇒ 陈旧，
+> 当前车 7.5.0。六个演练平台的 N-1（`7.4.0→7.5.0`）与 N-2（`7.3.0→7.5.0`）证据取自
+> hub 升级演练 run 47501277339；major-cross（`6.11.0→7.5.0`）取自 `--from 6.11.0` 的
+> run 47501333031；desktop 三格只能真机取证（N-1/N-2 的 `to` 停在 6.9.0 ⇒ 陈旧，
 > major-cross 未验）。
 
 图例：✅ verified · ❌ failed · ⬜ unverified · — unsupported；

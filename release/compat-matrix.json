@@ -5,46 +5,44 @@
     {
       "platform": "desktop",
       "span": "N-1",
-      "from": "6.8.0",
-      "to": "6.9.0",
+      "from": "7.6.0",
+      "to": "7.7.0",
       "arches": [
-        "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "device",
-      "updated": "2026-11-18",
-      "evidence": "真机实测（Apple Silicon macOS，官方 desktop-v6.9.0 Release）：资产 PigeonBox_6.9.0_aarch64.dmg sha256=d8dd3a4bb7d358d10de6b48dd1c5ac35e76f167cf2c9af37437b08148f0c2e02 与 release-complete.json 逐字一致；6.8.0 → 6.9.0 原地升级；Info.plist 版本自证 6.9.0；托盘常驻；数据目录指纹（config.json / p2p_registry.txt）升级前后逐字未变"
+      "updated": "2026-12-05",
+      "evidence": "真机实测（Apple Silicon macOS；官方 desktop-v7.6.0 / desktop-v7.7.0 Release，PigeonBox_7.6.0_aarch64.dmg sha256=1438e306cfe4380a2d68962c0d22b23d87c52d662a17f5424dcc09148ba03008 与 release-complete.json 逐字一致）：desktop-v7.6.0 安装→配置服务器地址并加载完整 Web UI（本地 7.7.0 server+frontend，/api/config 200 多条命中）→原地升级 desktop-v7.7.0（Info.plist 自证 7.7.0，UI 正常）→回滚 desktop-v7.6.0（仍正常）；数据目录指纹（config.json / pickup.json）升级与回滚前后逐字未变。仅覆盖 arm64（amd64 dmg 未在本机实测）。"
     },
     {
       "platform": "desktop",
       "span": "N-2",
-      "from": "6.7.0",
-      "to": "6.9.0",
+      "from": "7.5.0",
+      "to": "7.7.0",
       "arches": [
-        "amd64",
         "arm64"
       ],
       "deploy": "native",
       "status": "verified",
       "level": "device",
-      "updated": "2026-11-18",
-      "evidence": "真机实测（Apple Silicon macOS，官方 desktop-v6.9.0 Release）：资产 PigeonBox_6.9.0_aarch64.dmg sha256=d8dd3a4bb7d358d10de6b48dd1c5ac35e76f167cf2c9af37437b08148f0c2e02 与 release-complete.json 逐字一致；6.7.0 → 6.9.0 原地升级；Info.plist 版本自证 6.9.0；托盘常驻；数据目录指纹（config.json / p2p_registry.txt）升级前后逐字未变"
+      "updated": "2026-12-05",
+      "evidence": "真机实测（Apple Silicon macOS；官方 desktop-v7.5.0 / desktop-v7.7.0 Release，PigeonBox_7.5.0_aarch64.dmg sha256=9fa66901bd10ac02235a1489bbc3558cace26007b1c20814e256f884913b5736 与 release-complete.json 逐字一致）：desktop-v7.5.0 安装→配置服务器地址并加载完整 Web UI（本地 7.7.0 server+frontend，/api/config 200 多条命中）→原地升级 desktop-v7.7.0（Info.plist 自证 7.7.0，UI 正常）→回滚 desktop-v7.5.0（仍正常）；数据目录指纹（config.json / pickup.json）升级与回滚前后逐字未变。仅覆盖 arm64（amd64 dmg 未在本机实测）。"
     },
     {
       "platform": "desktop",
       "span": "major-cross",
-      "from": "6.9.0",
-      "to": "7.0.0",
+      "from": "6.11.0",
+      "to": "7.7.0",
       "arches": [
-        "amd64",
         "arm64"
       ],
       "deploy": "native",
-      "status": "unverified",
+      "status": "verified",
       "level": "device",
-      "updated": "2026-11-18"
+      "updated": "2026-12-05",
+      "evidence": "真机实测（Apple Silicon macOS；官方 desktop-v6.11.0 / desktop-v7.7.0 Release，PigeonBox_6.11.0_aarch64.dmg sha256=c4287697c62832a9324e963199675916371a5fe48e7b0bcdf4a961d4409dcca8 与 release-complete.json 逐字一致）：desktop-v6.11.0 安装→配置服务器地址并加载完整 Web UI（本地 7.7.0 server+frontend，/api/config 200 多条命中）→原地升级 desktop-v7.7.0（Info.plist 自证 7.7.0，UI 正常）→回滚 desktop-v6.11.0（仍正常）；数据目录指纹（config.json / pickup.json）升级与回滚前后逐字未变。仅覆盖 arm64（amd64 dmg 未在本机实测）。"
     },
     {
       "platform": "fnos",

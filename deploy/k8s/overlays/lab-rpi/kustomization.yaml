@@ -12,9 +12,9 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/pigeonbox/server
-    newTag: 7.5.0
+    newTag: 7.6.0
   - name: ghcr.io/pigeonbox/frontend
-    newTag: 7.5.0
+    newTag: 7.6.0
 patches:
   - target:
       kind: Secret

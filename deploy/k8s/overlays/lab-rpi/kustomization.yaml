@@ -1,4 +1,4 @@
-# 实验室 rpi-k3s 集群（10.10.10.20 控制面，全 arm64）专用 overlay —— 本地使用，不入库。
+# 实验室 rpi-k3s 集群（10.10.10.20 控制面，全 arm64）专用 overlay —— 脱敏入库版；真实密钥部署期注入（REPLACE_AT_DEPLOY_TIME），切勿提交真值。
 # 与 prod 的差异：
 #   1. PB_JWT_SECRET 换强随机值（prod 的占位值在服务端黑名单 ⇒ crash-loop fail-fast）
 #   2. Ingress：集群只有 traefik IngressClass（清单基线写的 nginx），改 traefik 并
@@ -12,9 +12,9 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/pigeonbox/server
-    newTag: 7.3.0
+    newTag: 7.4.0
   - name: ghcr.io/pigeonbox/frontend
-    newTag: 7.3.0
+    newTag: 7.4.0
 patches:
   - target:
       kind: Secret

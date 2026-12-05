@@ -70,7 +70,7 @@ jobs:
       - name: Setup Go（精确钉地板 + GOTOOLCHAIN auto）
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: "1.26.11"
+          go-version: "1.27.4"
 
       # 判据自证：纯夹具过 judge_drift（不联网、不碰 issue）——防判定函数被改坏后
       # 巡检恒绿/恒红（ci-health --selfcheck 同款纪律）。

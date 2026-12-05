@@ -209,6 +209,24 @@ p2p 仓 `docs/PRODUCT.md` Phase 2① 废止说明。
 
 ## 版本变更要点（历史列车）
 
+### 7.7.0（二级路径部署 · 零破坏）
+
+- **零破坏**：数据 / API / 配置 / 磁盘布局不动；根路径部署行为与 7.6.0 逐字一致。
+- **二级路径部署（上游 #541）**：可整站挂在 `/filecodebox/` 这类前缀下。
+  - compose/裸二进制：`PB_BASE_PATH`（compose 一处驱动 server+frontend）或
+    `PB_SERVER_BASE_PATH`；`PB_SERVER_BASE_URL` 同时含前缀（如 `https://host/filecodebox`）。
+  - Helm：`frontend.basePath` + `config.server.base_path` 同值。
+  - 探针**不跟**前缀（`/health` `/live` `/ready` `/readyz` `/ping` 恒在根路径）。
+  - 原有「外层反代剥前缀」方式继续可用（模板示例见 `deploy/nginx/nginx.conf`）。
+- 库线：core **v0.55.0** · frontend-core **v0.28.0** · p2p v0.13.0（随包 p2pc v0.11.0）。
+
+### 7.6.0（取件九宫格 · 零破坏）
+
+- **零破坏**：数据 / API / 配置 / 磁盘布局不动。
+- **页内九宫格键盘（上游 #483）**：取件卡新增数字/字母双面键盘（31 字符码表，去
+  0/O/1/I/L），粗指针设备默认展开；与系统键盘等价，共用同一取件码输入。
+- 库线：core v0.54.0 · frontend-core **v0.27.0** · p2p v0.13.0（随包 p2pc v0.11.0）。
+
 ### 7.5.0（Go 1.27 构建 · 中断观测 · 零破坏）
 
 - **零破坏**：数据 / API / 配置 / 磁盘布局不动；直传 wire 不变（随包 p2pc 仍 v0.11.0 / wire v4）。

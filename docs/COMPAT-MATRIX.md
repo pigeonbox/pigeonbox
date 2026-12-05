@@ -93,7 +93,7 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 
 | 平台 | N-1 | N-2 | major-cross |
 |---|---|---|---|
-| desktop | ✅ device | ✅ device | ⬜ device |
+| desktop | ✅ device | ✅ device | ✅ device |
 | fnos | ✅ artifact | ✅ artifact | ✅ artifact |
 | openwrt | ✅ hook | ✅ hook | ✅ hook |
 | qnap | ✅ hook | ✅ hook | ✅ hook |
@@ -103,8 +103,10 @@ fnos/ugreen/terramaster 的 verified 只能到「制品级换版（数据未变 
 
 > 当前车 7.7.0。六个演练平台的 N-1（`7.6.0→7.7.0`）与 N-2（`7.5.0→7.7.0`）证据取自
 > tag push 触发的 hub 升级演练 run 47522127460；major-cross（`6.11.0→7.7.0`）取自
-> `--from 6.11.0` 的 run 47522193638；desktop 三格只能真机取证（N-1/N-2 的 `to` 停在
-> 6.9.0 ⇒ 陈旧，major-cross 未验）。
+> `--from 6.11.0` 的 run 47522193638。desktop 三格 2026-12-05 已做 device 级真机取证
+> （macOS arm64：装 from 版→配置服务器地址并加载 Web UI→升级 desktop-v7.7.0→回滚，
+> 数据目录 `config.json`/`pickup.json` 指纹逐字未变；amd64 dmg 未在本机实测，
+> `arches` 收窄为 arm64）。
 
 图例：✅ verified · ❌ failed · ⬜ unverified · — unsupported；
 层级：hook=钩子级 · artifact=制品级 · device=真机级。

@@ -39,6 +39,10 @@ on:
         description: "目标车号（留空=最后一辆已发货车次）"
         required: false
         type: string
+      from:
+        description: "显式旧车次（逗号分隔，如 6.11.0；留空=按已发车次表自动取 N-1/N-2）—— major-cross 等非相邻跨度取证用"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -97,7 +101,9 @@ jobs:
         id: dedupe
         # push 路径是「每车恰好一次」的权威触发，不去重（重推 tag 时允许重跑）；
         # cron / 手工路径是兜底 ⇒ 已成功演练过的车次跳过（响亮打印，非静默）。
-        if: github.event_name != 'push'
+        # 指定 from 的手动跑不去重：它验的是另一组跨度（如 major-cross），
+        # 目标车次「已演练过」只说明 N-1/N-2 验过，不代表这组跨度验过。
+        if: github.event_name != 'push' && inputs.from == ''
         env:
           GH_TOKEN: ${{ github.token }}
           TRAIN: ${{ steps.train.outputs.train }}
@@ -126,10 +132,11 @@ jobs:
         if: steps.dedupe.outputs.skip != 'true'
         run: bash scripts/upgrade-drill.sh --selfcheck
 
-      - name: 真演练（N-1 → N / N-2 → N）
+      - name: 真演练（N-1 → N / N-2 → N；指定 from 时为「指定旧车次 → N」）
         if: steps.dedupe.outputs.skip != 'true'
         env:
           UPGRADE_DRILL_TRAIN: ${{ steps.train.outputs.train }}
+          UPGRADE_DRILL_FROM: ${{ inputs.from }}
         run: |
           set -o pipefail # 管道默认只取 tee 的退出码 ⇒ 演练失败会被吞掉（必须 pipefail）
           bash scripts/upgrade-drill.sh 2>&1 | tee drill.log

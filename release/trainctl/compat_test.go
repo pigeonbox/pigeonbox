@@ -325,8 +325,41 @@ func TestCompatValidateRejectsSpanN2Mismatch(t *testing.T) {
 	m.Cells[1].Evidence = "https://example/run/1"
 	m.Cells[1].From, m.Cells[1].To = "6.7.0", "6.8.0" // N-2 却只跨一版
 	errs := strings.Join(validateCompat(m, []string{"fnos"}), "\n")
-	if !strings.Contains(errs, "N-2 跨度必须是同一大版本内隔一个 minor") {
+	if !strings.Contains(errs, "N-2 跨度必须是同一大版本内至少隔一个 minor") {
 		t.Fatalf("N-2 跨一版必须判红: %s", errs)
+	}
+}
+
+// 车次跳号（7.1.0 作废）⇒ 相对当前车 7.3.0，隔一个**已发车次**是 7.0.0（minor 差 3）。
+// 演练按已发车次表取旧车次并已跑绿 ⇒ 矩阵必须接受 7.0.0→7.3.0 登记为 N-2，
+// 否则演练已通过的跨度反被矩阵判红（2026-12-05 实录）。
+// 负对照同在：放宽的只是 N-2 的下界，N-1 的等值判据与「N-2 不得跨大版本」都不动。
+func TestCompatValidateAcceptsN2AcrossSkippedTrain(t *testing.T) {
+	m := &CompatMatrix{Schema: "2", Updated: "2026-12-05"}
+	for _, s := range compatSpans {
+		m.Cells = append(m.Cells, cell("qnap", s, compatUnverified))
+	}
+	m.Cells[1].Status = compatVerified
+	m.Cells[1].Evidence = "https://example/run/46811251098"
+	m.Cells[1].From, m.Cells[1].To = "7.0.0", "7.3.0"
+	if errs := validateCompat(m, []string{"qnap"}); len(errs) != 0 {
+		t.Fatalf("跳号后的 N-2（7.0.0→7.3.0）必须放行: %s", strings.Join(errs, "\n"))
+	}
+	// 负对照一：同一条跨度挪到 N-1 仍判红。
+	m.Cells[0].Status = compatVerified
+	m.Cells[0].Evidence = "https://example/run/46811251098"
+	m.Cells[0].From, m.Cells[0].To = "7.0.0", "7.3.0"
+	errs := strings.Join(validateCompat(m, []string{"qnap"}), "\n")
+	if !strings.Contains(errs, "N-1 跨度必须是同一大版本内相邻 minor") {
+		t.Fatalf("N-1 的等值判据不得被 N-2 的放宽波及: %s", errs)
+	}
+	// 负对照二：N-2 跨大版本仍判红（跨大版本只能登记为 major-cross）。
+	m.Cells[0].Status = compatUnverified
+	m.Cells[0].From, m.Cells[0].To = "6.7.0", "6.8.0"
+	m.Cells[1].From, m.Cells[1].To = "6.11.0", "7.3.0"
+	errs = strings.Join(validateCompat(m, []string{"qnap"}), "\n")
+	if !strings.Contains(errs, "N-2 跨度不得跨大版本") {
+		t.Fatalf("N-2 跨大版本必须判红: %s", errs)
 	}
 }
 

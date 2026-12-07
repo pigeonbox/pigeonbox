@@ -69,6 +69,14 @@ services:
       # volumes 加 ./import:/data/import 且 PB_LOCAL_IMPORT_ROOTS=/data/import)
       - PB_LOCAL_IMPORT_ENABLED=${PB_LOCAL_IMPORT_ENABLED:-}
       - PB_LOCAL_IMPORT_ROOTS=${PB_LOCAL_IMPORT_ROOTS:-}
+      # 备份落盘目录：compose 的数据目录是相对 ./data，core 7.x 的备份调度器
+      # 会拒绝相对备份目录（管理台备份区恒 503）⇒ 这里显式给容器内绝对路径，
+      # 备份区开箱可用；是否自动备份仍由 backup.enabled（PB_BACKUP_ENABLED）控制。
+      - PB_BACKUP_DIR=${PB_BACKUP_DIR:-/app/data/backups}
+      # 其余备份旋钮同样透传（空值 = 用 core 默认：enabled=false / keep=7 / at=03:00）
+      - PB_BACKUP_ENABLED=${PB_BACKUP_ENABLED:-}
+      - PB_BACKUP_KEEP=${PB_BACKUP_KEEP:-}
+      - PB_BACKUP_AT=${PB_BACKUP_AT:-}
     depends_on:
       redis:
         condition: service_healthy

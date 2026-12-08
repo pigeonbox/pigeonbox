@@ -13,27 +13,27 @@
 | 版本线 | 状态 | 安全修复范围 | 安全支持截止 | 说明 |
 |---|---|---|---|---|
 | 7.7.x | ✅ 支持 | 全量安全修复 + 关键缺陷修复 | 2027-06-03 | 当前维护线：全量安全修复 + 关键缺陷修复 |
-| 7.6.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：仅 critical/high 安全修复（7.7.0 发布后 90 天） |
-| 7.5.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：仅 critical/high 安全修复（7.6.0 发布后 90 天） |
-| 7.4.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：仅 critical/high 安全修复（7.5.0 发布后 90 天） |
-| 7.3.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：仅 critical/high 安全修复（7.4.0 发布后 90 天） |
-| 7.2.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-02 | 上一 minor：仅 critical/high 安全修复（7.3.0 发布后 90 天） |
-| 7.0.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-28 | 上一 minor：仅 critical/high 安全修复（7.2.0 发布后 90 天） |
-| 6.11.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-28 | 上一 minor：仅 critical/high 安全修复（7.0.0 发布后 90 天） |
-| 6.10.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-27 | 上一 minor：仅 critical/high 安全修复（6.11.0 发布后 90 天） |
-| 6.9.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-18 | 上一 minor：仅 critical/high 安全修复（6.10.0 发布后 90 天） |
-| 6.8.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：仅 critical/high 安全修复（6.9.0 发布后 90 天） |
-| 6.7.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：仅 critical/high 安全修复（6.8.0 发布后 90 天） |
-| 6.6.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：仅 critical/high 安全修复（6.7.0 发布后 90 天） |
-| 6.5.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.6.0 发布后 90 天） |
-| 6.4.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.5.0 发布后 90 天） |
-| 6.3.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.4.0 发布后 90 天） |
-| 6.2.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.3.0 发布后 90 天） |
-| 6.1.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.2.0 发布后 90 天） |
-| 6.0.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：仅 critical/high 安全修复（6.1.0 发布后 90 天） |
-| 5.9.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-14 | 上一 minor：仅 critical/high 安全修复（6.0.0 发布后 90 天） |
-| 5.8.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-14 | 上一 minor：仅 critical/high 安全修复（5.9.0 发布后 90 天） |
-| 5.7.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-10 | 上一 minor：仅 critical/high 安全修复（5.8.0 发布后 90 天） |
+| 7.6.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.7.0 发布后 90 天） |
+| 7.5.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.6.0 发布后 90 天） |
+| 7.4.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.5.0 发布后 90 天） |
+| 7.3.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-05 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.4.0 发布后 90 天） |
+| 7.2.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-03-02 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.3.0 发布后 90 天） |
+| 7.0.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-28 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.2.0 发布后 90 天） |
+| 6.11.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-28 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（7.0.0 发布后 90 天） |
+| 6.10.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-27 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.11.0 发布后 90 天） |
+| 6.9.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-18 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.10.0 发布后 90 天） |
+| 6.8.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.9.0 发布后 90 天） |
+| 6.7.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.8.0 发布后 90 天） |
+| 6.6.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-16 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.7.0 发布后 90 天） |
+| 6.5.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.6.0 发布后 90 天） |
+| 6.4.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.5.0 发布后 90 天） |
+| 6.3.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.4.0 发布后 90 天） |
+| 6.2.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.3.0 发布后 90 天） |
+| 6.1.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.2.0 发布后 90 天） |
+| 6.0.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-15 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.1.0 发布后 90 天） |
+| 5.9.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-14 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（6.0.0 发布后 90 天） |
+| 5.8.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-14 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（5.9.0 发布后 90 天） |
+| 5.7.x | ⚠️ 仅高危/严重 | 仅 critical/high 安全修复 | 2027-02-10 | 上一 minor：critical/high 安全修复以升级至当前维护线方式交付（无独立 backport 分支）（5.8.0 发布后 90 天） |
 | 5.6.x | ❌ EOL | 无 | 2026-11-12 | 已 EOL：不再提供安全补丁 |
 | <=5.5.x | ❌ EOL | 无 | 2026-11-09 | 已 EOL：不再提供安全补丁 |
 <!-- support-matrix:end -->
@@ -43,9 +43,7 @@
 - **当前维护线**：接收全部安全修复 + 关键缺陷修复，窗口为窗口起算日起 **180 天**
   （具体日期见上表）。若窗口到期时下一 minor 尚未发布，当前线继续作为维护线，窗口
   顺延到下一 minor 发布日 + 180 天；新日期由列车 bump 写入上表。
-- **上一 minor**：只接收 **critical / high** 安全修复，截止日期见上表（当前线发布后
-  90 天）。更早的 minor 若仍在已承诺的 critical 窗口内，会继续按原日期支持，不会被
-  提前 EOL；承诺日过后状态改为 EOL。
+- **上一 minor 与 critical 窗口线（hub#520 明确交付方式）**：本项目采用**单主线发布列车**，**不维护按旧 minor 线的独立 backport 分支或旧线单独发版**。处于 `critical` 窗口的上一 minor 与历史版本线，其 **critical / high** 安全修复通过**平滑升级至当前维护线**的方式交付（数据/配置/跨版本升级路径持续由 [`docs/COMPAT-MATRIX.md`](COMPAT-MATRIX.md) 验证背书）；截止日期见上表，已承诺窗口不会提前失效，承诺日过后状态改为 EOL。
 - **EOL 版本**：不再提供安全补丁、CVE 修复或兼容性承诺。仍在使用 EOL 版本的实例应尽快
   升级；升级前按 [`docs/UPGRADE.md`](UPGRADE.md) 备份数据目录。
 

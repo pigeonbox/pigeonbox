@@ -97,12 +97,20 @@ func gateState(env *Env, want string) error {
 	return gateStateVerdict(curTrain, curState, want)
 }
 
+// isTerminalState 判断列车是否处于不再推进的终态（已发货或已弃车）。
+// 弃车必须使用 abandoned 而非回写 shipped：upgrade_matrix.py / upgrade-drill.sh
+// 按 git 历史收集每车次最新的 state=shipped 作为已发货制品锚点，把弃车写成
+// shipped 会毒化 N-1/N-2 升级矩阵并令 Train Verify 强校验失败，形成发车死锁。
+func isTerminalState(state string) bool {
+	return state == "shipped" || state == "abandoned"
+}
+
 // gateStateVerdict 纯判定(便于表驱动单测)。
 func gateStateVerdict(curTrain, curState, want string) error {
-	if curTrain == "" || curTrain == want || curState == "shipped" {
+	if curTrain == "" || curTrain == want || isTerminalState(curState) {
 		return nil
 	}
-	return fmt.Errorf("旧列车 %s 卡在 state=%s——先处理它(放弃则人工把 state 改回 shipped;只改 state,勿改版本号)", curTrain, curState)
+	return fmt.Errorf("旧列车 %s 卡在 state=%s——先处理它(放弃则人工把 state 改为 abandoned;只改 state,勿改版本号)", curTrain, curState)
 }
 
 // gateCIBaseline:P3 CI 基线。全部目标仓 @ 当前默认分支头过同一门禁判据

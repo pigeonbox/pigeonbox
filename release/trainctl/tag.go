@@ -14,8 +14,8 @@ import (
 func cmdTag(env *Env) {
 	tf := mustTrain(env)
 	state := tf.Get("state")
-	if state == "shipped" {
-		die("列车 %s 已 shipped,不可再推 tag", tf.Get("train"))
+	if isTerminalState(state) {
+		die("列车 %s 已 %s,不可再推 tag", tf.Get("train"), state)
 	}
 	if open := listOpenBumpPRs(env, tf.Get("train")); len(open) > 0 {
 		die("bump PR 未全合并(advance 会在 checks 绿后自动合并):\n  %s", strings.Join(open, "\n  "))

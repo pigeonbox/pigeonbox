@@ -59,6 +59,8 @@ func cmdAdvance(env *Env, args []string) {
 		}
 	case "shipped":
 		okf("列车 %s 已 shipped,无事可做", train)
+	case "abandoned":
+		okf("列车 %s 已 abandoned(弃车终态),无事可做;请以新版本号开下一趟车", train)
 	default:
 		die("未知 state %q(train.yaml)", state)
 	}

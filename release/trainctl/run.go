@@ -217,6 +217,8 @@ func bumpDecision(curTrain, curState, want string) (skipBump, finished bool, rea
 	switch {
 	case curTrain == want && curState == "shipped":
 		return true, true, "列车已 shipped"
+	case curTrain == want && curState == "abandoned":
+		return true, true, "列车已 abandoned(弃车终态,请以新版本号发车)"
 	case curTrain == want && curState != "":
 		return true, false, "列车已在 " + curState + " 态(bump 已合),接着推"
 	default:

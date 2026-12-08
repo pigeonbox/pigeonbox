@@ -24,6 +24,7 @@ func TestGateStateVerdict(t *testing.T) {
 		{"无车", "", "", "5.9.0", false},
 		{"本趟续跑", "5.9.0", "draft", "5.9.0", false},
 		{"上趟已 shipped", "5.8.0", "shipped", "5.9.0", false},
+		{"上趟已 abandoned", "5.8.0", "abandoned", "5.9.0", false},
 		{"旧车卡 draft", "5.8.0", "draft", "5.9.0", true},
 		{"旧车卡 tagged", "5.8.0", "tagged", "5.9.0", true},
 	}

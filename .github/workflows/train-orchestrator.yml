@@ -122,7 +122,7 @@ jobs:
             ST=$(gh api repos/pigeonbox/pigeonbox/contents/release/train.yaml --jq .content | base64 -d | awk -F': *' '$1=="state"{print $2}')
             OPEN=$(gh pr list -R pigeonbox/pigeonbox --state open --search "head:train/" --json number --jq 'length')
             echo "state=$ST open_train_prs=$OPEN"
-            [ "$ST" = "shipped" ] && [ "$OPEN" = "0" ] && skip=true
+            [ "$ST" = "shipped" -o "$ST" = "abandoned" ] && [ "$OPEN" = "0" ] && skip=true
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
 

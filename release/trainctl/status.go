@@ -105,6 +105,8 @@ func deriveConclusion(d statusData) string {
 	switch d.state {
 	case "shipped":
 		return "已发货"
+	case "abandoned":
+		return "已弃车(待开新车)"
 	case "tagged", "shipping":
 		if !d.imagesOK {
 			return "等镜像(server/frontend/p2p)"

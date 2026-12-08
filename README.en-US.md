@@ -20,11 +20,11 @@ PigeonBox is the Go multirepo workspace of the [pigeonbox](https://github.com/or
 | [qnap](https://github.com/pigeonbox/qnap) | QNAP QTS native app (QPKG, x86_64 + arm_64): single process, no Container Station needed (QTS 4.5+), QTS account SSO, bundled p2pc | v7.7.1 |
 | [ugreen](https://github.com/pigeonbox/ugreen) | UGREEN UGOS Pro deployment package: paste-in Docker compose project (incl. CN mirror variant) | v7.7.1 |
 | [terramaster](https://github.com/pigeonbox/terramaster) | TerraMaster TOS 5/6/7 deployment package: Docker Manager project import | v7.7.1 |
-| [p2p](https://github.com/pigeonbox/p2p) | P2P federated registry + device transfer: node leases, passcode routing, WS signaling, encrypted relay, p2pc CLI/web clients (wire protocol v4) | v0.13.0 |
+| [p2p](https://github.com/pigeonbox/p2p) | P2P federated registry + PigeonBeam device transfer: node leases, passcode routing, WS signaling, encrypted relay, standalone `p2pc` / `p2pc-web` clients (wire protocol **v5**, strict version equality; NAS-bundled `p2pc` stays on v0.11.0 / wire v4 until scheduled cutover) | v0.13.0 |
 | [kit](https://github.com/pigeonbox/kit) | Shared Go toolkit — **archived 2026-10-16**, merged into [oekit](https://github.com/oekit) | v0.3.1 (final) |
 | [charts](https://github.com/pigeonbox/charts) | Kubernetes Helm chart (frontend + server split deployments, multi-replica public/admin topology) | pigeonbox-7.7.1 |
 
-Dependency direction (CI-enforced): `server / fnos / openwrt / qnap ──► core ──► contracts`; frontend: `shell & platform-repo web/ ──► frontend-core (tgz) ──► contracts (TS d.ts)`; `core` and `p2p` consume the external `oekit` foundation modules on demand (the in-repo `kit` was archived on 2026-10-16); `p2p` is a leaf repo with zero Go-module coupling — the server image and the fnos/qnap/openwrt/desktop packages pull pinned p2pc binaries at **packaging time**.
+Dependency direction (CI-enforced): `server / fnos / openwrt / qnap ──► core ──► contracts`; frontend: `shell & platform-repo web/ ──► frontend-core (tgz) ──► contracts (TS d.ts)`; `core` and `p2p` consume the external `oekit` foundation modules on demand (the in-repo `kit` was archived on 2026-10-16); `p2p` is a leaf repo with zero Go-module coupling — only the three native NAS packages (`fnos` / `qnap` / `openwrt`) pull pinned `p2pc` binaries at **packaging time** (the `server` image and `desktop` client no longer bundle `p2pc` since 3.0.0).
 
 ## Highlights
 
@@ -33,7 +33,7 @@ Dependency direction (CI-enforced): `server / fnos / openwrt / qnap ──► co
 - **Storage backends**: 14 hot-switchable drivers persisted across restarts — local disk, S3/MinIO, cloud vendor presets (Aliyun OSS, Tencent COS, Baidu BOS, Kingsoft KS3, Huawei OBS), WebDAV, FTP/FTPS, SFTP, GCS, Azure Blob, HDFS, OneDrive.
 - **Admin console**: dashboard, file/user management, audit log, site config persisted in DB (7-section settings navigation incl. P2P), transfer logs.
 - **User system**: quotas, API keys, OIDC SSO login, notifications (in-app + webhook + SMTP).
-- **Federated P2P (opt-in)**: every server is a symmetric P2P node — hot-toggle federation in admin settings (empty registry = official public registry); end-to-end encrypted device-to-device direct transfer (p2pc protocol v4: multi-file manifests, zstd, IPv6 + port mapping, relay fallback) bundled with the server image, NAS packages, and the desktop client; MCP endpoint for AI clients (18 tools; the p2p_* direct-transfer tools were retired with the PigeonBeam split — 3 federation tools remain).
+- **Federated P2P (opt-in) & PigeonBeam**: every server is a symmetric P2P federation node — hot-toggle federation in admin settings (empty registry = official public registry); end-to-end encrypted device-to-device direct transfer lives in standalone **PigeonBeam** (`p2pc` / `p2pc-web`, wire protocol **v5**: chunked multi-file manifests, zstd, IPv6 + port mapping, relay fallback; `server` image and `desktop` client do not bundle `p2pc`, while native `fnos` / `qnap` / `openwrt` packages bundle a pinned `p2pc` for their built-in `/beam` entry); MCP endpoint for AI clients (18 tools; the `p2p_*` direct-transfer tools were retired with the PigeonBeam split — 3 federation tools remain).
 - **Ops-ready**: Prometheus metrics, OpenTelemetry tracing (opt-in), health checks, Helm chart with ServiceMonitor, multi-arch images.
 - Light by design: a parcel locker, not a cloud drive.
 

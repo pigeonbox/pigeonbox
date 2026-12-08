@@ -12,7 +12,7 @@
 | lifecycle_hooks | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | backup_hook | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | local_file_import | ✅ | ❓unknown | ❓unknown | ❓unknown | ❓unknown | ❓unknown |
-| p2p_client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| p2p_client | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | container_runtime | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
 ## 平台元数据
@@ -60,18 +60,18 @@
 | synology | lifecycle_hooks | True | file:spk/scripts/postupgrade |
 | synology | backup_hook | True | grep:spk/scripts/preupgrade:bak- |
 | synology | local_file_import | unknown | todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待 |
-| synology | p2p_client | True | grep:README.md:随包 p2pc |
+| synology | p2p_client | False | absent:DEPS.env |
 | synology | container_runtime | True | file:spk/package/compose.yml |
 | ugreen | native_sso | False | absent:adapter/sso/sso.go |
 | ugreen | lifecycle_hooks | False | nogrep:postinst|preupgrade|postupgrade |
 | ugreen | backup_hook | False | nogrep:bak- |
 | ugreen | local_file_import | unknown | todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待 |
-| ugreen | p2p_client | True | grep:README.md:随包 p2pc |
+| ugreen | p2p_client | False | absent:DEPS.env |
 | ugreen | container_runtime | True | file:deploy/compose.yml |
 | terramaster | native_sso | False | absent:adapter/sso/sso.go |
 | terramaster | lifecycle_hooks | False | nogrep:postinst|preupgrade|postupgrade |
 | terramaster | backup_hook | False | nogrep:bak- |
 | terramaster | local_file_import | unknown | todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待 |
-| terramaster | p2p_client | True | grep:README.md:随包 p2pc |
+| terramaster | p2p_client | False | absent:DEPS.env |
 | terramaster | container_runtime | True | file:deploy/compose.yml |
 

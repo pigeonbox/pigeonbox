@@ -94,7 +94,7 @@ TOKEN=$(curl -s -X POST http://localhost:12345/admin/login \
 ```
 
 - token 有效期 **7 天**（过期后重新登录获取）。
-- token 与 Web 管理后台会话同源：在后台登出会使该账号所有 token 失效（全端互踢）。
+- token 与 Web 管理后台会话同源：普通登出仅使当前令牌失效；需要让该账号全端令牌立即失效，请使用「退出所有设备」（`POST /user/sessions/revoke-all`）或修改密码（hub#530 ①）。
 
 ### 2. 验证连通（裸协议）
 
@@ -194,6 +194,6 @@ cp -r pigeonbox/skills/pigeonbox-mcp ~/.agents/skills/   # 或 <project>/.agents
 | 现象 | 原因与处置 |
 |---|---|
 | 404 | `mcp.enabled=false` 已关闭，或请求打在 `PB_DEPLOY_MODE=public` 副本上（改指 admin 面） |
-| 401 | token 缺失/过期（7 天）/后台登出被互踢——重新 `POST /admin/login` |
+| 401 | token 缺失/过期（7 天）/已登出或被「退出所有设备」撤销——重新 `POST /admin/login` |
 | HTTP 400 | 请求层被拒：缺 `Accept: application/json, text/event-stream`、非法 JSON，或方法名不存在（方法名拼错看回包文本） |
 | `isError: true` | 工具业务失败或入参校验失败（如取件码不存在、custom_code 冲突、多传了未定义字段），读 content 文本即可；按 schema 补齐参数后重试 |

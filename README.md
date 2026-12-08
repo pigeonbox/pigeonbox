@@ -69,8 +69,8 @@ docker compose up -d          # ghcr 发布镜像;前端入口 http://localhost:
 
 ```
 pigeonbox/           ← 本仓(装配层:脚本/联编/编排/发布列车/文档站)
-├── go.work             # contracts+core+server+fnos+openwrt+qnap+p2p+kit 本地联编
-├── contracts/  core/  server/  frontend/  frontend-core/  fnos/  openwrt/  p2p/  kit/   ← 独立 git 仓库(gitignore 掉)
+├── go.work             # contracts+core+server+fnos+openwrt+qnap+p2p 本地联编（kit 已归档迁至 oekit）
+├── contracts/  core/  server/  frontend/  frontend-core/  desktop/  charts/  fnos/  openwrt/  p2p/   ← 独立 git 仓库(gitignore 掉)
 ├── synology/  qnap/  ugreen/  terramaster/   ← NAS 打包四仓(qnap 为原生 QPKG 含 Go,其余纯 shell,同样 gitignore)
 ├── release/train.yaml  ← 全生态版本真相源(发布列车)
 └── data/               ← compose 数据卷

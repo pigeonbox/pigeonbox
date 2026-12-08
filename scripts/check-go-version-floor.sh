@@ -135,6 +135,33 @@ for wf in "$WORKFLOWS"/*.yml "$WORKFLOWS"/*.yaml; do
   fi
 done
 
+# ── ④ hub 自有 go.mod 地板 + 已知 Dockerfile golang 基础镜像地板（hub#528）──
+# 此前门禁只看 workflow 的 go-version，漏掉了 hub 自有 go.mod（scripts/go.mod、
+# sdk/go/go.mod）与各仓 Dockerfile 的 FROM golang:x.y（如 p2p#76）。
+for mod in scripts/go.mod sdk/go/go.mod release/trainctl/go.mod; do
+  [ -f "$mod" ] || continue
+  mv="$(awk '$1=="go" {print $2; exit}' "$mod")"
+  [ -n "$mv" ] || continue
+  if ver_ge "$mv" "$FLOOR"; then
+    ok "$mod: go $mv ≥ 地板 ${FLOOR}"
+  else
+    bad "$mod: go $mv < go.work 地板 ${FLOOR}（hub#528）"
+  fi
+done
+
+# 扫工作区与同级检出的 Dockerfile（存在即验；主次版本须 ≥ go.work 主次地板）
+FLOOR_MM="${FLOOR_MAJOR}.${FLOOR_MINOR}"
+for df in Dockerfile */Dockerfile; do
+  [ -f "$df" ] || continue
+  df_go="$(sed -n 's/^FROM[[:space:]][[:space:]]*golang:\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' "$df" | head -1)"
+  [ -n "$df_go" ] || continue
+  if ver_ge "$df_go" "$FLOOR_MM"; then
+    ok "$df: golang:${df_go} ≥ 地板 ${FLOOR_MM}"
+  else
+    bad "$df: golang:${df_go} < go.work 主次地板 ${FLOOR_MM}（GOTOOLCHAIN=local 构建必败，hub#528）"
+  fi
+done
+
 echo
 if [ "$SELFTEST" = "1" ]; then
   # ── 自证：两条变异**各自独立**跑内层、各自断言（#372）────────────────────

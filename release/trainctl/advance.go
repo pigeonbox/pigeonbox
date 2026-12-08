@@ -214,6 +214,22 @@ func finalize(env *Env, tf *TrainFile) {
 		die("hub tag %s push 后远端不可见(静默失败?),人工核查", tag)
 	}
 	okf("hub %s 已推,release.yml 出 Latest 快照(notes=trainctl notes)", tag)
+	// hub#526：shipped 后清理各仓已发车的 train/<train> 分支（best-effort 不阻断发车），
+	// 从机制上杜绝 train/* 分支无限堆积。
+	cleanupShippedTrainBranches(train)
+}
+
+// cleanupShippedTrainBranches 删除各仓（含 hub）中已发车列车的 train/<train> 分支（hub#526）。
+func cleanupShippedTrainBranches(train string) {
+	branch := "train/" + train
+	repos := append([]string{"pigeonbox"}, bumpPRRepos...)
+	for _, repo := range repos {
+		if _, err := Gh("api", "-X", "DELETE", "repos/"+ghOrg+"/"+repo+"/git/refs/heads/"+branch); err != nil {
+			// 分支不存在（422/404）或权限不足不阻断 shipped 终态
+			continue
+		}
+		okf("已清理远端分支 %s:%s", repo, branch)
+	}
 }
 
 // listOpenBumpPRs 返回全部未合并的 train/<train> bump PR("repo#编号 标题")。

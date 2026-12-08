@@ -43,8 +43,8 @@ capability_fields:
     desc: NAS 本地文件免上传导入（admin 本地文件页 + upload.local_import）
     acceptance: [grep]
   p2p_client:
-    desc: 随包 p2pc 设备直传客户端（DEPS.env 钉版 / 镜像随包）
-    acceptance: [grep]
+    desc: 随包 p2pc 设备直传客户端（DEPS.env 钉版）
+    acceptance: [grep, absent]
   container_runtime:
     desc: 平台以容器（compose/镜像）运行，而非原生进程
     acceptance: [file, absent, nogrep]
@@ -179,9 +179,9 @@ platforms:
         value: unknown
         todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待镜像内容断言或 env 样例补 PB_LOCAL_IMPORT_* 后转 true
       p2p_client:
-        value: true
-        probe: grep:README.md:随包 p2pc
-        evidence: synology/README.md:15（server 镜像自 1.21.0 起随包 p2pc）
+        value: false
+        probe: absent:DEPS.env
+        evidence: compose 编排形态使用官方 server 镜像（3.0.0 起不再随包 p2pc），无仓内 DEPS.env P2PC_REF 随包（hub#533）
       container_runtime:
         value: true
         probe: file:spk/package/compose.yml
@@ -213,9 +213,9 @@ platforms:
         value: unknown
         todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待镜像内容断言或 env 样例补 PB_LOCAL_IMPORT_* 后转 true
       p2p_client:
-        value: true
-        probe: grep:README.md:随包 p2pc
-        evidence: ugreen/README.md:14（server 镜像随包 p2pc）
+        value: false
+        probe: absent:DEPS.env
+        evidence: compose 编排形态使用官方 server 镜像（3.0.0 起不再随包 p2pc），无仓内 DEPS.env P2PC_REF 随包（hub#533）
       container_runtime:
         value: true
         probe: file:deploy/compose.yml
@@ -247,9 +247,9 @@ platforms:
         value: unknown
         todo: TODO(hub#365): 仓内无 local_file_import 直接证据（能力随官方 server 镜像）；待镜像内容断言或 env 样例补 PB_LOCAL_IMPORT_* 后转 true
       p2p_client:
-        value: true
-        probe: grep:README.md:随包 p2pc
-        evidence: terramaster/README.md:14（server 镜像随包 p2pc）
+        value: false
+        probe: absent:DEPS.env
+        evidence: compose 编排形态使用官方 server 镜像（3.0.0 起不再随包 p2pc），无仓内 DEPS.env P2PC_REF 随包（hub#533）
       container_runtime:
         value: true
         probe: file:deploy/compose.yml

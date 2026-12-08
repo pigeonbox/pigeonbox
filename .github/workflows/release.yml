@@ -21,11 +21,16 @@ on:
   push:
     tags: ["v*"]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
 permissions: {} # 默认零权限;job 内显式最小授权
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # 人工审批闸:environment 本体/Required reviewers 是仓设置(gh api 命令见
     # PR 说明);YAML 先把 job 绑上,未配置 environment 时 GitHub 会按无保护
     # 环境运行(不会报错)。
@@ -59,12 +64,14 @@ jobs:
       # 说明由列车真相源渲染(trainctl notes),与 verify/finalize 同一实现;
       # 历史 tag 重跑(树内无 trainctl)回退 v1 bash 渲染
       - name: 生成说明(列车组件矩阵)
+        env:
+          REL_TAG: ${{ github.ref_name }}
         run: |
           if [ -d release/trainctl ]; then
             (cd release/trainctl && GOWORK=off go build -o /tmp/trainctl .)
-            /tmp/trainctl notes "${{ github.ref_name }}" > notes.md
+            /tmp/trainctl notes "$REL_TAG" > notes.md
           else
-            bash scripts/release-train.sh notes "${{ github.ref_name }}" > notes.md
+            bash scripts/release-train.sh notes "$REL_TAG" > notes.md
           fi
       # 快照 tarball 是本 workflow 真实构建的产物 ⇒ 作为 provenance 的 subject。
       - name: 生成源码快照 tarball

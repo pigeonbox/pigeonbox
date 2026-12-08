@@ -35,6 +35,7 @@ jobs:
     name: 触发用户站仓重建
     if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: 触发 pigeonbox.github.io 的 docs-site-changed 事件
         env:

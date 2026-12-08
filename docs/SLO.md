@@ -4,9 +4,9 @@
 > 只对 `/metrics` 里**真实存在**的指标写目标；没有埋点的 SLI 明确列在 §5，不写目标、不计预算
 > （遵循 issue #384「先埋点后承诺」）。
 >
-> - 指标真相源：`core` v0.40.0（`release/train.yaml` 的 `lib.core`）
-> - 指标暴露：`bootstrap/handlers_public.go:250` 的 `/metrics`；独立指标服务默认监听
->   `127.0.0.1:9090`（`bootstrap/routes_custom.go:203-215`，可用 `PB_METRICS_ADDR` 覆盖），
+> - 指标真相源：`core`（当前版本见 `release/train.yaml` 的 `lib.core`，以下锚点以符号名为准）
+> - 指标暴露：`bootstrap/handlers_public.go`（`registerMetricsRoute` / `/metrics`）；独立指标服务默认监听
+>   `127.0.0.1:9090`（`bootstrap/routes_custom.go` 的 `PB_METRICS_ADDR` 监听段），
 >   K8s base 已改为 `0.0.0.0:9090` 并加 `metrics` Service 端口（见 `deploy/k8s/base/`），
 >   由 ServiceMonitor 抓取。
 > - 告警规则：[`deploy/k8s/base/prometheusrule.yaml`](../deploy/k8s/base/prometheusrule.yaml)
@@ -17,15 +17,15 @@
 
 | SLO | SLI（用户视角） | 真实指标 | 目标 | 窗口 | 错误预算 |
 |---|---|---|---|---|---|
-| SLO-1 寄件成功率 | 创建分享成功（2xx/3xx）/ 排除客户端拒绝后的创建请求 | `http_requests_total{method="POST",path=~…,status=…}` —— `core/pkg/middleware/metrics.go:55` | **99.5%** | 28 天 | **0.5%**（约 3h22m） |
-| SLO-2 取件成功率 | 取件交付成功（2xx/3xx）/ 排除过期、次数耗尽、鉴权/限流拒绝后的取件请求 | `http_requests_total{method="GET",path=~…,status=…}` —— `core/pkg/middleware/metrics.go:55` | **99.9%** | 28 天 | **0.1%**（约 40m） |
-| SLO-3 上传完成请求耗时 | 95% 的 complete 请求在 **2.5s** 内完成（服务端处理段） | `http_request_duration_seconds_bucket{method="POST",path=~…,le="2.5"}` —— `core/pkg/middleware/metrics.go:59` | **p95 ≤ 2.5s** | 28 天 | **5%** 的 complete 请求可超过 2.5s |
+| SLO-1 寄件成功率 | 创建分享成功（2xx/3xx）/ 排除客户端拒绝后的创建请求 | `http_requests_total{method="POST",path=~…,status=…}` —— `core/pkg/middleware/metrics.go` (`NewMetrics`) | **99.5%** | 28 天 | **0.5%**（约 3h22m） |
+| SLO-2 取件成功率 | 取件交付成功（2xx/3xx）/ 排除过期、次数耗尽、鉴权/限流拒绝后的取件请求 | `http_requests_total{method="GET",path=~…,status=…}` —— `core/pkg/middleware/metrics.go` (`NewMetrics`) | **99.9%** | 28 天 | **0.1%**（约 40m） |
+| SLO-3 上传完成请求耗时 | 95% 的 complete 请求在 **2.5s** 内完成（服务端处理段） | `http_request_duration_seconds_bucket{method="POST",path=~…,le="2.5"}` —— `core/pkg/middleware/metrics.go` (`NewMetrics`) | **p95 ≤ 2.5s** | 28 天 | **5%** 的 complete 请求可超过 2.5s |
 
 > 窗口统一 28 天（滚动窗口），错误预算 = 窗口内允许的失败/慢请求比例。
 > 辅助计数器（不作为 SLI 分母，仅用于解释量级/诊断）：
-> `pb_share_created_total{upload_type}`（`core/pkg/metrics/business.go:35`）、
-> `pb_upload_bytes_total{channel}`（同文件 `:30`）、
-> `pb_upload_rejected_total{reason}`（同文件 `:40`）。
+> `pb_share_created_total{upload_type}`（`core/pkg/metrics/business.go`）、
+> `pb_upload_bytes_total{channel}`（同文件）、
+> `pb_upload_rejected_total{reason}`（同文件）。
 
 ## 2. SLI 口径与 PromQL
 
@@ -33,14 +33,14 @@
 
 **纳入的创建入口**（覆盖直传 / 分片 / presign 三通道 + 多文件）：
 
-| 通道 | 路由 | 代码位置（core v0.40.0） |
+| 通道 | 路由 | 代码位置（`core` 路由注册符号） |
 |---|---|---|
-| 直传文件 | `POST /share/file/` | `gen/router/share/share.go:44-45` |
-| 直传文本 | `POST /share/text/` | `gen/router/share/share.go:52-53` |
-| 多文件直传 | `POST /api/v1/share/multi-direct` | `gen/router/publicapi/publicapi.go:33` |
-| 多文件绑定 | `POST /api/v1/share/multi-bind` | `gen/router/publicapi/publicapi.go:32` |
-| 分片完成 | `POST /chunk/upload/complete/:upload_id` | `gen/router/chunk/chunk.go:36-37` |
-| presign 完成 | `POST /api/v1/presign/complete` | `gen/router/presign/presign.go:27` |
+| 直传文件 | `POST /share/file/` | `gen/router/share/share.go` (`ShareFile`) |
+| 直传文本 | `POST /share/text/` | `gen/router/share/share.go` (`ShareText`) |
+| 多文件直传 | `POST /api/v1/share/multi-direct` | `gen/router/publicapi/publicapi.go` (`ShareMultiDirect`) |
+| 多文件绑定 | `POST /api/v1/share/multi-bind` | `gen/router/publicapi/publicapi.go` (`ShareMultiBind`) |
+| 分片完成 | `POST /chunk/upload/complete/:upload_id` | `gen/router/chunk/chunk.go` (`CompleteChunkUpload`) |
+| presign 完成 | `POST /api/v1/presign/complete` | `gen/router/presign/presign.go` (`Complete`) |
 
 **口径**：
 

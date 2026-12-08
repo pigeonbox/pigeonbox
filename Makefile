@@ -84,14 +84,19 @@ errcode-gate:     ## 错误码跨仓对账（契约 ⇄ 前端映射 ⇄ 五门�
 	@bash scripts/check-errcode-cross-repo.sh --selfcheck
 	@bash scripts/check-errcode-cross-repo.sh
 
-smoke: build      ## 本地起 server 并跑冒烟(健康检查/admin 登录;全量断言见 scripts/smoke-full.sh)
-	cd server && mkdir -p data logs && (PB_JWT_SECRET=$$(openssl rand -hex 32) \
-	  go run ./cmd/server --config ./configs/config.yaml & echo $$! > /tmp/pb.pid; \
-	  sleep 8; \
-	  curl -sf http://localhost:12345/live && \
-	  curl -sf -X POST http://localhost:12345/admin/login -H 'Content-Type: application/json' \
-	    -d '{"username":"admin","password":"admin123"}' | head -c 80 && echo "" && \
-	  echo "✓ smoke OK"; kill $$(cat /tmp/pb.pid) 2>/dev/null; true)
+smoke: build      ## 本地起 server 并跑冒烟(健康检查 /live + /readyz;全量断言见 scripts/smoke-full.sh)
+	@set -euo pipefail; \
+	cd server && mkdir -p data logs && \
+	PB_JWT_SECRET=$$(openssl rand -hex 32) PB_DISABLE_DEFAULT_ADMIN=true \
+	  go run ./cmd/server --config ./configs/config.yaml & \
+	PID=$$!; trap 'kill $$PID 2>/dev/null || true' EXIT; \
+	for i in $$(seq 1 30); do \
+	  curl -sf http://localhost:12345/live >/dev/null 2>&1 && break; \
+	  sleep 1; \
+	done; \
+	curl -sf http://localhost:12345/live && echo "" && \
+	curl -sf http://localhost:12345/readyz && echo "" && \
+	echo "✓ smoke OK"
 
 smoke-full:       ## 全能力真机冒烟(49 项断言;独立端口/临时数据目录/临时 Redis,跑完即清理)
 	bash scripts/smoke-full.sh
@@ -139,7 +144,11 @@ trainctl:          ## 构建编排器 → bin/trainctl
 train:            ## **开一趟车**(CI 一条命令到底): make train TRAIN=4.0.6 [SET="core=v0.32.21"] [HOTFIX=true] [FREEZE=true] [TIMEOUT=90m]
 	@test -n "$(TRAIN)" || { echo "用法: make train TRAIN=<列车号,如 4.0.6>"; exit 2; }
 	gh workflow run train-orchestrator.yml -R pigeonbox/pigeonbox -f phase=run -f train=$(TRAIN) $(if $(SET),-f set="$(SET)") $(if $(HOTFIX),-f hotfix=$(HOTFIX)) $(if $(FREEZE),-f freeze_libs=true) $(if $(TIMEOUT),-f timeout=$(TIMEOUT))
-	@echo "已 dispatch;跟进度: gh run list -R pigeonbox/pigeonbox --workflow train-orchestrator.yml --limit 3"
+	@sleep 3; \
+	status=$$(gh run list -R pigeonbox/pigeonbox --workflow train-orchestrator.yml --event workflow_dispatch --limit 1 --json status,conclusion,databaseId --jq '.[0] | "\(.databaseId) \(.status) \(.conclusion)"' 2>/dev/null || true); \
+	echo "已 dispatch: $$status"; \
+	case "$$status" in *cancelled*) echo "✗ 本次 Train Orchestrator 运行已被取消（hub#525），请核查并发队列" >&2; exit 1 ;; esac; \
+	echo "跟进度: gh run list -R pigeonbox/pigeonbox --workflow train-orchestrator.yml --limit 3"
 
 train-verify: trainctl ## 发布列车对账(CI 同款 train-verify 工作流;漂移即失败)
 	./bin/trainctl verify

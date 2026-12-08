@@ -1,6 +1,6 @@
 # PigeonBox 快速体验 / 自托管编排（前后端分离两容器）
 #
-#   cp .env.example .env          # 唯一必设项 PB_ADMIN_PASSWORD(默认生产模式,见下)
+#   cp .env.example .env          # 可选配置(留空即可启动:自动进入 /setup 向导建号)
 #   docker compose up -d          # 用 ghcr 发布镜像(两包均已 public 可匿名拉取)
 #   BUILD=1 make compose-up       # 本地构建双镜像(= docker compose up -d --build)
 #   docker compose --profile nginx up -d
@@ -45,9 +45,8 @@ services:
       # 以下透传项留空 = 沿用安全默认(详见 docs/ENVIRONMENT_VARIABLES.md):
       # JWT 密钥留空 → entrypoint 自动生成并持久化(见文件头)
       - PB_JWT_SECRET=${PB_JWT_SECRET:-}
-      # 管理员密码:本编排默认 PB_PRODUCTION=1(生产模式),留空且库中无 admin 时
-      # 后端拒绝启动(ErrInsecureDefaultAdmin)。必须设 PB_ADMIN_PASSWORD;
-      # 或设 PB_DISABLE_DEFAULT_ADMIN=true 跳过默认管理员,走 /setup 向导建号
+      # 管理员密码:留空时 docker-entrypoint.sh 自动切 /setup 首启向导模式
+      # (不再播种 admin/admin123,打开浏览器当场建号);无人值守部署再设 PB_ADMIN_PASSWORD
       - PB_ADMIN_PASSWORD=${PB_ADMIN_PASSWORD:-}
       - PB_DISABLE_DEFAULT_ADMIN=${PB_DISABLE_DEFAULT_ADMIN:-}
       - PB_SETUP_TOKEN=${PB_SETUP_TOKEN:-}

@@ -61,7 +61,9 @@ on:
 permissions: {} # 默认零权限;job 内只授予只读 contents
 
 concurrency:
-  group: train-orchestrator
+  # hub#525：按触发类与阶段拆并发组——run/bump/tag 按列车号与阶段独立分组，
+  # 不再与高频到达的组件 repository_dispatch 回调共享同一组而被静默取消。
+  group: train-orchestrator-${{ github.event_name == 'workflow_dispatch' && format('{0}-{1}', inputs.phase || 'run', inputs.train || github.run_id) || 'advance' }}
   cancel-in-progress: false
 
 env:

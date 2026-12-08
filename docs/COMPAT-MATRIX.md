@@ -181,5 +181,5 @@ CI：`.github/workflows/ci.yml` 的 trainctl job 跑 `compat --check`（自洽 +
 - **#365/平台能力契约**：能力声明回答「平台声明支持什么」，本矩阵回答
   「哪些升级路径真的验过」——声明与验收背书互补；
 - **#240 生态债清单**：真机验收项的**结果**逐渐迁入矩阵（清单继续做总览）；
-- **charts HA 演练**（`docs/HA-DRILLS.md`）：部署形态为 `k8s` 的格点可用
+- **charts HA 演练**（见 [pigeonbox/charts 仓](https://github.com/pigeonbox/charts)）：部署形态为 `k8s` 的格点可用
   演练脚本作为证据来源。

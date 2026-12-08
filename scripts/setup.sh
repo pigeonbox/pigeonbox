@@ -176,6 +176,14 @@ if [ "${SETUP_TERRAMASTER:-1}" = "1" ]; then
   clone_or_update terramaster terramaster main
 fi
 
+# 桌面客户端与 Helm chart（hub#531 ②：本地 trainctl bump/verify 应急逃生门依赖 desktop 检出）
+if [ "${SETUP_DESKTOP:-1}" = "1" ]; then
+  clone_or_update desktop desktop main
+fi
+if [ "${SETUP_CHARTS:-1}" = "1" ]; then
+  clone_or_update charts charts main
+fi
+
 # 目录清单用 glob 展开而非 ls（ls 的解析对含连字符/非字母数字的名字不稳）
 log_ok "工作区就绪:$(for d in */; do printf '%s ' "${d%/}"; done)"
 

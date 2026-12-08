@@ -25,6 +25,11 @@ func cmdVerify(env *Env, ci bool) int {
 		failf("train.yaml 解析失败(缺 train)")
 		return 1
 	}
+	if v.state == "abandoned" {
+		headf("══ PigeonBox 发布列车对账 train=%s state=abandoned", train)
+		warnf("列车 %s 已弃车(state=abandoned)——跳过对未发货弃车版本的强对账,待下一趟新列车 bump 接管后恢复全量对账", train)
+		return 0
+	}
 
 	// 列车进行中探测:任一仓存在**未合并的 train/* bump PR** ⇒ 主分支版本面
 	// 必然落后于 train.yaml(中间态),主分支对账项降级告警;全合并后自动恢复严格。

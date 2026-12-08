@@ -18,6 +18,7 @@ func TestDeriveConclusion(t *testing.T) {
 		want string
 	}{
 		{"已发货", statusData{state: "shipped"}, "已发货"},
+		{"已弃车", statusData{state: "abandoned"}, "已弃车(待开新车)"},
 		{"等镜像", statusData{state: "tagged"}, "等镜像(server/frontend/p2p)"},
 		{"等产物", statusData{state: "tagged", imagesOK: true, missing: []string{"a", "b"}}, "等产物(2 项)"},
 		{"终验中", statusData{state: "tagged", imagesOK: true}, "产物齐,等终验/收尾"},

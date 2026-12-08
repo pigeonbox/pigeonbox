@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 // TestIsShippedPhase 回归（2026-10-24，3.3.24 列车 tagged/shipped 两阶段各假红一次）：
 //
@@ -23,8 +27,9 @@ func TestIsShippedPhase(t *testing.T) {
 		"draft":    false, // 新车未开 ⇒ 跨仓产物都还不存在
 		"tagged":   false, // ← 3.3.24 假红的那一档：charts 还没提交
 		"shipping": false, // 历史遗留取值
-		"shipped":  true,  // 只有这一档才强校验跨仓产物
-		"":         false, // 状态缺失不得当成 shipped
+		"shipped":   true,  // 只有这一档才强校验跨仓产物
+		"abandoned": false, // 弃车终态 ≠ 已发货，严禁触发 shipped 强校验
+		"":          false, // 状态缺失不得当成 shipped
 	}
 	for state, want := range cases {
 		if got := isShippedPhase(state); got != want {
@@ -60,5 +65,23 @@ func TestChartAlignVerdict(t *testing.T) {
 		if got := chartAlignVerdict(c.state, c.got, c.want); got != c.exp {
 			t.Errorf("chartAlignVerdict(%q, %q, %q) = %q, want %q", c.state, c.got, c.want, got, c.exp)
 		}
+	}
+}
+
+// TestCmdVerify_AbandonedSkipsStrictCheck 回归（2026-12-09，7.8.1 弃车死锁）：
+// 弃车终态（state=abandoned）不应运行对未发货版本的全量对账，否则主线 CI
+// 与 Train Verify 恒红，进而堵死下一趟车的 preflight/CI 基线。
+func TestCmdVerify_AbandonedSkipsStrictCheck(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, trainFileRel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("schema: \"1\"\ntrain: 7.8.1\nstate: abandoned\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	env := &Env{Root: root}
+	if code := cmdVerify(env, true); code != 0 {
+		t.Fatalf("state=abandoned 应跳过强对账返回 0，实得 %d", code)
 	}
 }

@@ -24,9 +24,9 @@ import (
 // ⇒ tagged 态 tag 必然已存在，严格校验是安全的（tagchk 仍按 draft 告警）。
 func TestIsShippedPhase(t *testing.T) {
 	cases := map[string]bool{
-		"draft":    false, // 新车未开 ⇒ 跨仓产物都还不存在
-		"tagged":   false, // ← 3.3.24 假红的那一档：charts 还没提交
-		"shipping": false, // 历史遗留取值
+		"draft":     false, // 新车未开 ⇒ 跨仓产物都还不存在
+		"tagged":    false, // ← 3.3.24 假红的那一档：charts 还没提交
+		"shipping":  false, // 历史遗留取值
 		"shipped":   true,  // 只有这一档才强校验跨仓产物
 		"abandoned": false, // 弃车终态 ≠ 已发货，严禁触发 shipped 强校验
 		"":          false, // 状态缺失不得当成 shipped

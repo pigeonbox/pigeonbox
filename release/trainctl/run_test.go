@@ -211,14 +211,14 @@ func TestBumpDecision(t *testing.T) {
 		curTrain, curState, want string
 		skip, finished           bool
 	}{
-		{"4.0.7", "draft", "4.0.7", true, false},    // 已开出去 ⇒ 接着推
-		{"4.0.7", "tagged", "4.0.7", true, false},   // 已打 tag ⇒ 接着推
+		{"4.0.7", "draft", "4.0.7", true, false},      // 已开出去 ⇒ 接着推
+		{"4.0.7", "tagged", "4.0.7", true, false},     // 已打 tag ⇒ 接着推
 		{"4.0.7", "shipped", "4.0.7", true, true},     // 已发货 ⇒ 无事可做
 		{"4.0.7", "abandoned", "4.0.7", true, true},   // 已弃车 ⇒ 不重跑弃车,切新号开新车
 		{"4.0.6", "shipped", "4.0.7", false, false},   // 上一趟车 ⇒ 照常开新车
 		{"4.0.6", "abandoned", "4.0.7", false, false}, // 上一趟已弃车 ⇒ 照常开新车
-		{"", "", "4.0.7", false, false},             // 读不到 ⇒ 照常开新车
-		{"4.0.7", "", "4.0.7", false, false},        // 有列车号无状态 ⇒ 照常开新车
+		{"", "", "4.0.7", false, false},               // 读不到 ⇒ 照常开新车
+		{"4.0.7", "", "4.0.7", false, false},          // 有列车号无状态 ⇒ 照常开新车
 	}
 	for _, c := range cases {
 		skip, finished, why := bumpDecision(c.curTrain, c.curState, c.want)

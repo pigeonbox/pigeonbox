@@ -49,6 +49,9 @@ type SupportPolicyConfig struct {
 	CurrentSecurityDays  int      `json:"current_security_days"`
 	PreviousSecurityDays int      `json:"previous_security_days"`
 	SecuritySeverities   []string `json:"security_severities"`
+	// DeliveryMode 安全修复交付形态（hub#520）：upgrade_to_current 表示单主线发布列车，
+	// 无按旧线独立 backport 分支，处于 critical 窗口的历史线通过升级到当前维护线获取安全修复。
+	DeliveryMode string `json:"delivery_mode,omitempty"`
 }
 
 // SupportLine 是一条版本线的支持声明。
@@ -202,7 +205,7 @@ func UpdateSupportPolicy(content, newTrain, newP2PPin string, now time.Time) (st
 			p.Lines[i].Status = "critical"
 			p.Lines[i].Security = "critical_high"
 			p.Lines[i].Until = start.AddDate(0, 0, p.Policy.PreviousSecurityDays).Format(supportDateLayout)
-			p.Lines[i].Note = fmt.Sprintf("上一 minor：仅 critical/high 安全修复（%s 发布后 %d 天）", newTrain, p.Policy.PreviousSecurityDays)
+			p.Lines[i].Note = fmt.Sprintf("上一 minor：critical/high 安全修复以升级至当前维护线方式交付（%s 发布后 %d 天，无独立 backport 分支）", newTrain, p.Policy.PreviousSecurityDays)
 		}
 	}
 	// 新当前线。
@@ -273,7 +276,7 @@ func RenderSecurityWindowBlock(p *SupportPolicy) string {
 		fmt.Fprintf(&b, "当前维护线：**%s（列车 %s）**，安全支持至 **%s**。", current.Version, p.Train, current.Until)
 	}
 	if previous != nil {
-		fmt.Fprintf(&b, "上一 minor %s 仅接收 critical/high 修复，至 **%s**。", previous.Version, previous.Until)
+		fmt.Fprintf(&b, "上一 minor %s 处于 critical/high 安全窗口，至 **%s**（单主线列车无独立旧线 backport 分支，通过升级至当前维护线获取修复）。", previous.Version, previous.Until)
 	}
 	b.WriteString("更早版本见下表；EOL 版本不再接收安全补丁。\n\n")
 	b.WriteString("| 版本线 | 支持状态 | 安全支持截止 |\n")

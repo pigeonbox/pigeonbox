@@ -31,9 +31,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # 人工审批闸:environment 本体/Required reviewers 是仓设置(gh api 命令见
-    # PR 说明);YAML 先把 job 绑上,未配置 environment 时 GitHub 会按无保护
-    # 环境运行(不会报错)。
+    # 人工审批闸（hub#521 已配妥：Required reviewers=zy84338719 + 仅允许 v* tag 部署）。
     environment: pb-release
     permissions:
       contents: write # 创建 Release / 上传 SBOM、快照、provenance 资产

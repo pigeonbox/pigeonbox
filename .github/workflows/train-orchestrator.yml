@@ -17,17 +17,13 @@ name: Train Orchestrator
 # 只读 phase 可用 GITHUB_TOKEN(旧 TRAIN_PAT 已随 release-bot 切换删除,
 # 见 docs/release-bot-setup.md)。
 #
-# 权限/闸门(pigeonbox#383):
-#   - environment pb-release:发布动作(推 tag/合并 PR/出快照)人工过闸;
-#     environment 本体与 Required reviewers 属仓设置,YAML 只声明。
-#     ⚠️ 该闸对 schedule/repository_dispatch 同样生效:若配了 Required reviewers,
-#     定时 sweep 与组件回调也会停在待审批状态,需要人工批准(或按 PR 说明调整
-#     环境策略 / 关闭 schedule)。
-#   - job 只需 contents: read: 所有写操作走 PB_BOT_TOKEN,不把 GITHUB_TOKEN
-#     的写权限铺给整条编排链(顶层 permissions 置空,避免继承默认权限)。
-#   - repository_dispatch 来源校验:事件里的 repository 是**接收方**(恒为 hub),
-#     真正的发送方身份是 sender.login ⇒ 首步用白名单校验 sender(可用仓变量
-#     PB_DISPATCH_ALLOWED_SENDERS 覆盖;PAT 换 GitHub App 后收敛为 bot 账号)。
+# 权限/闸门(pigeonbox#383 / hub#521):
+#   - 最终对外发布快照(release.yml,仅 v* tag 触发)绑定带 Required reviewers 与 v* tag
+#     部署策略的 environment pb-release 人工审批闸。
+#   - 本编排器运行在 main 分支且承载定时 sweep 与组件回调,不绑定 pb-release(否则
+#     每次回调/cron 均因非 tag 触发或待审批而阻塞);其安全补偿控制为:
+#     ① repository_dispatch sender 白名单;② 各仓分支保护必需检查(strict);
+#     ③ 全 org protect-v-tags 规则集(禁删禁改写已发 tag);④ 顶层 permissions: {}。
 on:
   workflow_dispatch:
     inputs:
@@ -72,8 +68,8 @@ env:
 jobs:
   orchestrate:
     runs-on: ubuntu-latest
-    # 发布动作人工闸(见文件头说明;environment 本体/审批人属仓设置)。
-    environment: pb-release
+    # 最终发布审批闸位于 release.yml 的 pb-release(Required reviewers + 仅 v* tag);
+    # 编排器本身承载 sweep/回调,不挂 pb-release 以免阻塞自动推进(hub#521)。
     # 只读:GITHUB_TOKEN 只用于 checkout/读取;推 tag/PR/合并全部走 BOT。
     # pull-requests: read 是「快速预判」步骤 gh pr list 的最小所需(contents:
     # read 不覆盖 PR 读取);其余 scope 一律 none。

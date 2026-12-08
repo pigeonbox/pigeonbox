@@ -3,7 +3,7 @@
 ## 支持窗口
 
 <!-- support-window:begin -->
-当前维护线：**7.7.x（列车 7.7.1）**，安全支持至 **2027-06-03**。上一 minor 7.6.x 仅接收 critical/high 修复，至 **2027-03-05**。更早版本见下表；EOL 版本不再接收安全补丁。
+当前维护线：**7.7.x（列车 7.7.1）**，安全支持至 **2027-06-03**。上一 minor 7.6.x 处于 critical/high 安全窗口，至 **2027-03-05**（单主线列车无独立旧线 backport 分支，通过升级至当前维护线获取修复）。更早版本见下表；EOL 版本不再接收安全补丁。
 
 | 版本线 | 支持状态 | 安全支持截止 |
 |---|---|---|
@@ -36,7 +36,7 @@
 **完整支持矩阵、EOL 政策与 PigeonBeam wire 协议兼容周期**见
 [`docs/SUPPORT.md`](docs/SUPPORT.md)。机器可读真相源是
 [`release/support.json`](release/support.json)（发布列车 bump 同步生成上表，勿手改）。
-EOL 版本不再接收安全补丁或 advisory 回补；安全修复只承诺到上表列出的截止日。
+本项目采用**单主线发布列车**，无按旧 minor 线的独立 backport 分支；处于 critical/high 安全窗口的历史线通过平滑升级至当前维护线获取安全修复（升级路径由 `docs/COMPAT-MATRIX.md` 验证背书）。EOL 版本不再接收安全补丁或升级承诺。
 
 ## 报告漏洞
 

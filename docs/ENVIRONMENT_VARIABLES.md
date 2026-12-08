@@ -56,6 +56,7 @@
 |---|---|---|
 | `PB_SERVER` | `http://localhost:12345` | PigeonBox 服务地址。端点解析优先级：显式参数 > 环境变量 `PB_SERVER` > `.env` 的 `PB_SERVER` > `.env` 的 `PB_FRONTEND_PORT` > `.env` 的 `PB_API_PORT` > 默认值 |
 | `PB_API_KEY` | 空 | CLI 的 API Key（管理面命令必填）。解析优先级：环境变量 > `.env` 的 `PB_API_KEY`。不提供 `--api-key` 参数（Key 不落 argv，同机 `ps` 不可见；与 p2p push 的 `PB_P2P_CODE` 同一条理由） |
+| `PB_SHARE_PASSWORD` | 空 | CLI（`pb put -p -` / `pb url -p -`）读取取件密码的环境变量（server#160），避免把口令写在 argv 里暴露给 `ps` 与 shell 历史 |
 | `PB_FRONTEND_PORT` | 空 | **仅 `.env`**：明文回环前端口（TLS 终结层部署下唯一能明文答话的端口）。`.env` 的 `PB_API_PORT` **可能是 TLS 端口**（明文打过去是 400）⇒ TLS 终结层部署排障时真正生效的是本变量（`pb doctor` 的排障建议指向它） |
 
 ## 数据库 / Redis
@@ -67,6 +68,11 @@
 | `PB_DATABASE_HOST` / `DB_HOST` | — | MySQL/PG 主机 |
 | `PB_DATABASE_PORT` / `DB_PORT` | — | MySQL/PG 端口 |
 | `PB_DATABASE_USER` / `DB_USER` | — | MySQL/PG 用户名 |
+| `PB_DATABASE_SSLMODE` | disable | PostgreSQL `sslmode`（`disable`/`allow`/`prefer`/`require`/`verify-ca`/`verify-full`，core#268）；云端托管 PG 建议设 `require` 或 `verify-full` |
+| `PB_DATABASE_TLS` | 空 | MySQL 驱动 `tls` 参数（如 `true`/`skip-verify`/`preferred`，core#268） |
+| `PB_DATABASE_AUTO_MIGRATE` | true | 是否启动时执行 GORM AutoMigrate（core#264）；`deployment.mode=public` 自动强制关闭 |
+| `PB_DATABASE_MIGRATE` | false | 是否启动时执行版本化 SQL 迁移（`migrations/*.sql`，core#268 已支持 sqlite/postgres/mysql 方言翻译） |
+| `PB_LOG_SQL` | false | 显式 SQL 日志排障开关（core#257）：默认 false（GORM 走 Warn 级）；置 `true` 输出 Info 级 SQL，且无论级别恒开 `ParameterizedQueries=true`（不打印分享正文、TOTP 密钥、密码哈希、配置凭据等参数值） |
 | `PB_REDIS_HOST` / `REDIS_HOST` | 空 | 单机置空 = **内存模式**：匿名取件/预签名直传存进程内 TTL KV，全功能可用（重启丢失未取件映射、不跨副本共享；多副本 public/admin 置空则拒绝启动）。配了但连不上：standalone 降级内存模式并告警，public/admin 拒绝启动。⚠️ 该行为随 core 内存模式列车发布，此前版本置空 = 匿名取件不可用 |
 | `PB_REDIS_PORT` / `REDIS_PORT` | 6379 | |
 | `PB_REDIS_DB` / `REDIS_DB` | 0 | Redis 库号 |
@@ -92,7 +98,8 @@
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `PB_DOWNLOAD_S3_DIRECT` | false | s3 直下：存储后端为 s3 时，文件下载 302 到短时效预签名 GET URL（下载流量不经过服务器）。对象存储桶需配置 CORS 允许站点来源 |
-| `PB_DOWNLOAD_PRESIGN_ANONYMOUS` | 空（三态） | 旧版匿名直传开关（已被 `download.presign_policy` 取代，仍为存量库兼容读取；未设置=默认开启） |
+
+> 注：旧版库内 JSON 键 `download.presign_anonymous_enabled`（非环境变量，hub#530 ③）已在启动期自动并入 `download.presign_policy`，不再提供对应环境变量。
 
 ## 安全
 
@@ -111,10 +118,6 @@
 | `PB_WEBAUTHN_RP_ORIGINS` | 空 | 允许的 WebAuthn 来源白名单（完整 origin，逗号分隔，如 `https://share.example.com`）。非空 = **严格白名单**（不再并入推导值）；空 = 按请求 scheme/host 与浏览器 Origin 头推导 |
 | `PB_WEBAUTHN_RP_DISPLAY_NAME` | PigeonBox | 认证器 / Passkey 弹窗展示的依赖方名称 |
 | `PB_CORS_ALLOW_ORIGINS` | 空 | CORS 白名单，逗号分隔 |
-| `PB_SECURITY_REQUIRE_ADMIN_WEBAUTHN` | false | 管理员 Passkey 强制闸（core#160）：true 时已登记 passkey 的管理员不再放行纯口令登录；默认 false 不影响存量登录 |
-| `PB_WEBAUTHN_RP_ID` | 空 | WebAuthn 依赖方 ID（不含 scheme/port，如 `share.example.com`）。空 = 按请求 Host 去端口现场推导；生产建议显式钉死，避免反代改写 Host 时推导漂移 |
-| `PB_WEBAUTHN_RP_ORIGINS` | 空 | WebAuthn 允许来源白名单（完整 origin，CSV，如 `https://share.example.com`）。空 = 配置 ∪ scheme://host ∪ 浏览器 Origin 头推导 |
-| `PB_WEBAUTHN_RP_DISPLAY_NAME` | PigeonBox | 认证器上展示的依赖方名（Passkey 注册时可见） |
 | `PB_ENABLE_HSTS` | 未配置 | 三态：生产模式默认 true/开发默认 false；显式 true/false 恒生效（逃生开关） |
 
 ## 限流

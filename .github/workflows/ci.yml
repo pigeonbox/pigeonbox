@@ -33,6 +33,7 @@ jobs:
   trainctl:
     name: trainctl + scripts vet/test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # 显式 auto:覆盖 setup-go v7 强制的 GOTOOLCHAIN=local ⇒ 将来 go.work /
       # go.mod 的 toolchain 地板再抬时,Go 能自动拉取而不是构建失败
@@ -82,6 +83,7 @@ jobs:
   go-version-floor:
     name: Go 版本地板对账
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-26 实测（dependabot PR 分支失败日志）：workflow 用浮动
@@ -104,6 +106,7 @@ jobs:
   scripts:
     name: shellcheck
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # 显式 auto：覆盖 setup-go 强制的 GOTOOLCHAIN=local ⇒ toolchain 地板再抬时
       # Go 能自动拉取（与 trainctl / smoke / no-bare-go 各 job 同口径）。
@@ -179,6 +182,7 @@ jobs:
   action-pins:
     name: action pin 完整性
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-24 实录：本仓 ci.yml 里 5 处 checkout 有 1 处把 SHA 打错一位
@@ -198,6 +202,7 @@ jobs:
   required-checks:
     name: CI 在合并路径上
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-24 实录：全生态 17 仓体检分支保护，发现 **hub 是唯一把 CI 漏在
@@ -220,6 +225,7 @@ jobs:
   nas-sync-gate:
     name: NAS 漂移门禁的检出形态判别
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-24 实录：sync.sh check 的「实际」侧写死取 origin/main，而 CI 的
@@ -243,6 +249,7 @@ jobs:
   shellkit-vendor:
     name: shellkit vendor 漂移
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 各平台仓的 vendor/shellkit 副本必须与 hub 的真相源**逐字节一致**。
@@ -306,6 +313,7 @@ jobs:
   shell-var-boundary:
     name: shell 变量名边界
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-26 审计 P2：门禁此前只扫 hub 的 scripts/*.sh ⇒ NAS 各仓的运维
@@ -387,6 +395,7 @@ jobs:
   nas-prewire-consistency:
     name: NAS 三端预接线脚本字节一致
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-11-01 实录（hub#241）：NAS 出厂预接线（Beam↔Box API Key 预置）的核心
@@ -415,6 +424,7 @@ jobs:
   platform-capabilities:
     name: 平台能力契约与兼容矩阵
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-11-14 生态评审 §五.4（hub#365）：六适配仓此前没有统一能力声明
@@ -455,6 +465,7 @@ jobs:
   upgrade-recoverability:
     name: 破坏性升级可恢复（三端断言统一入口）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       # fetch-depth: 0 —— hub#660 的 N-1/N-2 矩阵**只能从 git 历史读**
       # （release/train.yaml 由 bump 写回，历史提交里就是当时那车；不新建历史台账）。
@@ -529,6 +540,7 @@ jobs:
   no-bare-go:
     name: 禁裸 go（跨仓 AST 扫描）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # 显式 auto：覆盖 setup-go v5 强制的 GOTOOLCHAIN=local ⇒ toolchain 地板
       # 再抬时 Go 能自动拉取，而不是构建失败（与 trainctl / smoke 两个 job 同口径）。
@@ -566,6 +578,7 @@ jobs:
   deploy-limits:
     name: 部署模板一致性（反代体积上限）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-23 413 事故的复发防线：同一份反代上限散落在 compose/env/nginx 模板
@@ -588,6 +601,7 @@ jobs:
   docs-consistency:
     name: 文档↔代码对账（错误码表 / 环境变量）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-26 审计新增：这两份清单「代码是真相、文档靠人同步」⇒ 历史上
@@ -652,19 +666,25 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .tmp-errcode-xver
-          # 已发布前端包（按 release 资产；tag 取最近两个已发布版本）
-          for tag in v0.22.0 v0.21.0; do
+          # hub#527 ④：动态取 frontend-core 最近两个已发布版本（不再写死旧 tag）
+          mapfile -t TAGS < <(gh api "repos/pigeonbox/frontend-core/releases?per_page=10" \
+            --jq '[.[] | select(.draft == false and .prerelease == false) | .tag_name][:2][]')
+          if [ "${#TAGS[@]}" -lt 2 ]; then
+            echo "::error::无法从 pigeonbox/frontend-core 获取最近两个已发布 release tag（实得 ${#TAGS[@]}）"
+            exit 1
+          fi
+          PKGS=()
+          for tag in "${TAGS[@]}"; do
             ver="${tag#v}"
             out=".tmp-errcode-xver/pigeonbox-frontend-core-${ver}.tgz"
             curl -fsSL --retry 3 --retry-all-errors \
               -o "$out" \
               "https://github.com/pigeonbox/frontend-core/releases/download/${tag}/pigeonbox-frontend-core-${ver}.tgz"
             echo "✓ 已下载已发布前端包 $out（$(wc -c < "$out" | tr -d ' ') 字节）"
+            PKGS+=(--frontend-pkg "$out")
           done
           bash scripts/check-errcode-cross-version.sh --selfcheck
-          bash scripts/check-errcode-cross-version.sh --require-all \
-            --frontend-pkg .tmp-errcode-xver/pigeonbox-frontend-core-0.22.0.tgz \
-            --frontend-pkg .tmp-errcode-xver/pigeonbox-frontend-core-0.21.0.tgz
+          bash scripts/check-errcode-cross-version.sh --require-all "${PKGS[@]}"
       # #387/#384：支持窗口/PigeonBeam 兼容期与 train.yaml 对账 + SLO 指标名必须
       # 真实存在于 core 源码 + PrometheusRule 结构/录制规则引用/燃烧率告警齐全 +
       # K8s /metrics 抓取链路（PB_METRICS_ADDR / metrics 端口 / ServiceMonitor）。
@@ -682,6 +702,7 @@ jobs:
   toolchain-pins:
     name: 前端类型检查工具链跨仓对账（vue-tsc 钉版）
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # 2026-10-30 实录：frontend-core 以**源码 tgz** 被三个平台仓消费（fnos/openwrt/
@@ -719,6 +740,7 @@ jobs:
   smoke:
     name: 全能力真机冒烟
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       # 显式 auto:覆盖 setup-go v7 强制的 GOTOOLCHAIN=local ⇒ toolchain 地板
       # 再抬时 Go 自动拉取,而不是「go: ../go.work requires go >= X」构建失败

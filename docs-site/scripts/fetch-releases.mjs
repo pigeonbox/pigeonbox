@@ -405,9 +405,19 @@ async function main() {
 
   let releases = []
   try {
-    const res = await fetch(API, { headers })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const all = await res.json()
+    // hub#531 ⑤：按 Link: rel="next" 完整翻页，避免第 101 个 Release 起静默截断。
+    const all = []
+    let nextUrl = API
+    for (let page = 0; nextUrl && page < 20; page++) {
+      const res = await fetch(nextUrl, { headers })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const chunk = await res.json()
+      if (!Array.isArray(chunk) || chunk.length === 0) break
+      all.push(...chunk)
+      const link = res.headers.get('link') || ''
+      const m = /<([^>]+)>;\s*rel="next"/.exec(link)
+      nextUrl = m ? m[1] : ''
+    }
     releases = all.filter((r) => isTrainRelease(r.tag_name) && !r.draft)
   } catch (e) {
     console.warn(`[fetch-releases] 抓取失败（${e.message}），写入占位片段，构建继续`)

@@ -20,9 +20,15 @@ permissions:
 
 jobs:
   sync:
+    # hub#524：仅允许从 main 分支同步，且 checkout 固定 ref: main，
+    # 防止从任意被删减过 ci.yml 的开发分支触发导致 main 的 ci-required 规则集被削弱。
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
       - name: 同步 CI job 名 → 分支保护 required checks
         env:
           GH_TOKEN: ${{ secrets.PB_BOT_TOKEN || github.token }}

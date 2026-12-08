@@ -59,9 +59,9 @@ status(upload_id) ──► uploadedIndexes = [0,1,2,5]   （服务端位图）
 
 会话归属可通过三种等价凭据确立（任选其一）：
 
-1. **API Key**（`Authorization: Bearer`）—— 授权用户；
-2. **会话令牌**（init 返回的 `sessionToken`）—— 匿名发起方持有的会话凭证；
-3. **上传令牌**（`X-Upload-Token` header）—— 跨请求续传凭据（预签名通道也用它）。
+1. **API Key / 登录会话**（`Authorization: Bearer` 或会话 Cookie）—— 授权用户；
+2. **上传令牌**（init 响应头 `X-Upload-Token` 下发，后续请求经同名头回传，hub#530 ②）—— 匿名发起方持有的跨请求续传凭据（预签名通道也用它）；
+3. **来源 IP 兜底**（同 IP 匿名发起方在未携带令牌时的弱归属）。
 
 ⇒ **跨设备续传**只对「同一登录用户」或「持有 `X-Upload-Token` 者」成立。匿名发起方若既没登录也没带令牌，换设备即失去会话归属，无法续。
 
@@ -145,12 +145,12 @@ $BEAM_URL?source=web-upload[&pickup_code=<取件码>]
 | `30008` | `CodePresignFailed` | 预签名生成失败 |
 | `30011` | `CodeFileTypeDenied` | 文件类型不允许（黑名单/魔数校验未过，改名绕不过） |
 
-> 完整错误码表见 [错误码对照表](../guide/error-codes)。
+> 完整错误码表见 [错误码对照表](../docs-site/guide/error-codes.md)。
 
 ---
 
 ## 相关
 
 - [API 上传对接指南 §5](API-UPLOAD-INTEGRATION.md)（集成 how-to，含 curl 示例）
-- [错误码对照表](../guide/error-codes)
-- [PigeonBeam（信鸽直传）](../guide/pigeonbeam)
+- [错误码对照表](../docs-site/guide/error-codes.md)
+- [PigeonBeam（信鸽直传）](../docs-site/guide/pigeonbeam.md)

@@ -32,6 +32,7 @@ jobs:
   sweep:
     name: 巡检 Go 直接依赖漂移
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout hub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

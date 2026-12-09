@@ -42,11 +42,28 @@ cleanup() {
 trap cleanup EXIT
 
 # 派生一份临时配置：改端口 + 放开可信代理 + 数据目录
+# PB_PROBE_REDIS_PORT 给了端口 ⇒ 起临时 Redis 并打开 rate_limit.use_redis
+# （验 Redis 模式下的判定与降级；不设则走内存模式）。
+REDIS_PORT="${PB_PROBE_REDIS_PORT:-}"
+MODE="memory"
+[ -n "$REDIS_PORT" ] && MODE="redis"
+if [ -n "$REDIS_PORT" ]; then
+  mkdir -p "$DATA/redis"
+  redis-server --port "$REDIS_PORT" --bind 127.0.0.1 --daemonize yes \
+    --dir "$DATA/redis" --save '' --appendonly no
+  sleep 1
+fi
 mkdir -p "$DATA/data"
 sed -e "s/^  port: 12345/  port: $PORT/" \
   -e "s/^  trusted_proxies: \[\]/  trusted_proxies: [\"127.0.0.0\/8\"]/" \
   -e "s#^  db_name: \"./data/fileCodeBox.db\"#  db_name: \"$DATA/data/fileCodeBox.db\"#" \
   server/configs/config.yaml >"$CFG"
+if [ -n "$REDIS_PORT" ]; then
+  sed -i '' -e "s/^  host: \"\"$/  host: \"127.0.0.1\"/" -e "s/^  port: 6379$/  port: $REDIS_PORT/" "$CFG"
+  sed -i '' -e "s/^  use_redis: false$/  use_redis: true/" "$CFG"
+  grep -q "use_redis: true" "$CFG" || fail "临时配置未打开 use_redis"
+  echo "  ✓ Redis 模式（127.0.0.1:${REDIS_PORT}）"
+fi
 grep -q "port: ${PORT}" "$CFG" || fail "临时配置未改端口"
 grep -q "127.0.0.0/8" "$CFG" || fail "临时配置未放开可信代理"
 
@@ -100,9 +117,18 @@ probe_global() { # 连打 N 次 ⇒ 输出「429 次数 第一条状态码」
   echo "$blocked $first"
 }
 
+allowed_in_window() { # 连打 N 次 ⇒ 输出放行数（非 429 计 1）
+  local n=$1 allowed=0 c
+  for _ in $(seq 1 "$n"); do
+    c=$(curl -s -H "X-Forwarded-For: $PROBE_XFF" -o /dev/null -w '%{http_code}' "$BASE/api/v1/notifies/public")
+    [ "$c" != "429" ] && allowed=$((allowed + 1))
+  done
+  echo "$allowed"
+}
+
 TIGHT='{"config":{"global_qps":1,"upload_qps":100,"download_qps":100,"login_qps":100,"burst":1,"enabled":true,"block_on_limit":false,"block_seconds":0}}'
 UNRELATED='{"config":{"global_qps":1,"upload_qps":100,"download_qps":100,"login_qps":120,"burst":1,"enabled":true,"block_on_limit":false,"block_seconds":0}}'
-RELATED='{"config":{"global_qps":1,"upload_qps":100,"download_qps":100,"login_qps":120,"burst":5,"enabled":true,"block_on_limit":false,"block_seconds":0}}'
+RELATED='{"config":{"global_qps":5,"upload_qps":100,"download_qps":100,"login_qps":120,"burst":5,"enabled":true,"block_on_limit":false,"block_seconds":0}}'
 
 echo "▶ C) 设 global qps=1 burst=1 后打满桶（限流本身必须生效）"
 next_admin_xff
@@ -117,21 +143,34 @@ echo "▶ A) 改**无关**档位 login_qps 100→120：global 桶不得被重置
 next_admin_xff
 rc=$(setcfg "$UNRELATED")
 [ "$rc" = "200" ] || fail "改无关档位失败 http=$rc"
-read -r b2 first2 <<<"$(probe_global 3)"
-echo "  改无关档位后 3 次请求中 429 次数 = ${b2}（首条=${first2}）"
-[ "$first2" = "429" ] || fail "桶被重置——改无关档位后第一条请求被放行（首条=${first2}），旧实现会清空全体额度"
-echo "  ✓ 未被重置（首条仍 429）"
+if [ "$MODE" = "memory" ]; then
+  read -r b2 first2 <<<"$(probe_global 3)"
+  echo "  内存模式：改无关档位后 3 次请求中 429 次数 = ${b2}（首条=${first2}）"
+  [ "$first2" = "429" ] || fail "桶被重置——改无关档位后第一条请求被放行（首条=${first2}），旧实现会清空全体额度"
+  echo "  ✓ 未被重置（首条仍 429）"
+else
+  sleep 1.2
+  a2=$(allowed_in_window 6)
+  echo "  Redis 模式：新窗口内放行数 = ${a2}（期望 1 = 原 qps 未被无关档位改动）"
+  [ "$a2" -eq 1 ] || fail "每窗口放行数被改成 ${a2}（期望 1）⇒ 无关档位变更影响了生效额度"
+  echo "  ✓ 未被重置（每窗口放行数仍为 1）"
+fi
 
 echo "▶ B) 改**相关**档位 burst 1→5：下一条请求即按新额度"
 next_admin_xff
 rc=$(setcfg "$RELATED")
 [ "$rc" = "200" ] || fail "改相关档位失败 http=$rc"
-read -r b3 first3 <<<"$(probe_global 8)"
-echo "  改相关档位后 8 次请求中 429 次数 = ${b3}（首条=${first3}）"
-if [ "$first3" != "429" ]; then
+if [ "$MODE" = "memory" ]; then
+  read -r b3 first3 <<<"$(probe_global 8)"
+  echo "  内存模式：改相关档位后 8 次请求中 429 次数 = ${b3}（首条=${first3}）"
+  [ "$first3" != "429" ] || fail "新额度未生效（首条仍 429：速率被冻结在旧桶上）"
   echo "  ✓ 新额度已生效（首条即放行：burst 1→5 立刻按新桶判）"
 else
-  fail "新额度未生效（首条仍 429：速率被冻结在旧桶上，配置变更要等空闲淘汰才生效）"
+  sleep 1.2
+  a3=$(allowed_in_window 10)
+  echo "  Redis 模式：新窗口内放行数 = ${a3}（期望 5 = 新 qps）"
+  [ "$a3" -eq 5 ] || fail "新额度未生效（新窗口放行数=${a3}，期望 5）"
+  echo "  ✓ 新额度已生效（新窗口按新 qps 计数）"
 fi
 
 echo "RESULT: PASS"

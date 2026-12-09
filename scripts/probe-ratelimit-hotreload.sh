@@ -62,7 +62,7 @@ if [ -n "$REDIS_PORT" ]; then
   sed -i '' -e "s/^  host: \"\"$/  host: \"127.0.0.1\"/" -e "s/^  port: 6379$/  port: $REDIS_PORT/" "$CFG"
   sed -i '' -e "s/^  use_redis: false$/  use_redis: true/" "$CFG"
   grep -q "use_redis: true" "$CFG" || fail "临时配置未打开 use_redis"
-  echo "  ✓ Redis 模式（127.0.0.1:$REDIS_PORT）"
+  echo "  ✓ Redis 模式（127.0.0.1:${REDIS_PORT}）"
 fi
 grep -q "port: ${PORT}" "$CFG" || fail "临时配置未改端口"
 grep -q "127.0.0.0/8" "$CFG" || fail "临时配置未放开可信代理"

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { resolve } from 'node:path'
+import { rewriteHubLinks, hubLinkMap } from './hub-link-rewrite.mjs'
 
 // PigeonBox 文档站。
 // 内容真相源: hub 仓库 docs/ 目录(本目录的 ../docs)。内容页通过 VitePress 的
@@ -90,17 +91,28 @@ export default withMermaid(
     },
 
   // 被引入的 hub docs/*.md 内部含有指向仓库根/同目录的相对链接
-  // (architecture.md 的 ../README.md、DEPLOY-COMPOSE.md 的 ENVIRONMENT_VARIABLES.md),
-  // 它们在 GitHub 仓库内有效, 但无法映射为本站路由。仅放行这两类死链(注意
-  // VitePress 对链接做规范化: 去掉 .md 后缀、补 ./ 前缀, 正则同时覆盖两种形式),
-  // 不使用 ignoreDeadLinks: true —— 手写页与站内链接仍受死链检查约束。
-  ignoreDeadLinks: [
-    /^(\.\/|\.\.\/)*README(\.md)?($|#)/,
-    /^(\.\/|\.\.\/)*ENVIRONMENT_VARIABLES(\.md)?($|#)/,
-    // UPLOAD-PROTOCOL.md（上传协议）引 API-UPLOAD-INTEGRATION.md（上传对接指南）——
-    // 后者是仓库内真相源文档（docs/），未渲染为站内页，链接仅在 GitHub 仓库内有效。
-    /^(\.\/|\.\.\/)*API-UPLOAD-INTEGRATION(\.md)?($|#)/
-  ],
+  // (architecture.md 的 ../README.md、DEPLOY-COMPOSE.md 的 ENVIRONMENT_VARIABLES.md、
+  //  UPLOAD-PROTOCOL.md 的 ../docs-site/guide/*.md 与 API-UPLOAD-INTEGRATION.md)。
+  // 它们在 GitHub 仓库内有效, 但**include 是纯文本替换** ⇒ 引入站点后相对基准
+  // 变了(相对 hub 仓 docs/ → 相对站点壳), 站内解析成不存在的路径 ⇒ 死链。
+  // 实弹: 站点仓「Deploy Docs Site」连红 7 次(hub#547), 构建门禁(死链即失败)
+  // 把整条发布链卡住。
+  //
+  // 修法: 由站点壳在构建期**定向改写**(见 .vitepress/hub-link-rewrite.mjs)。
+  //   - 能映射到站内页的 → 改写成站内绝对路由;
+  //   - 站内无对应页的(仅 GitHub 有) → 改写成 GitHub 永久链接(指站内是死路);
+  //   - 命中不了映射表的 → 原样保留, 死链门禁继续对它有效。
+  // hub 真相源 docs/*.md 不动(它在 GitHub 上要直接可用, 改成站内绝对路由会让
+  // GitHub 视图 404 —— 拿一边的正确换另一边的正确)。
+  //
+  // 改写层接管后, 原来的三类死链白名单**全部退休**: 死链检查恢复全量有效,
+  // 新增的跨站链接若没进映射表, 构建即红(而不是被白名单静默放行)。
+  markdown: {
+    config(md) {
+      md.use(rewriteHubLinks, hubLinkMap)
+    },
+  },
+  ignoreDeadLinks: [],
 
   themeConfig: {
     siteTitle: 'PigeonBox',

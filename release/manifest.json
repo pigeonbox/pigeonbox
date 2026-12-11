@@ -39,56 +39,120 @@
       "repo": "server",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "bcb50c168df7de132a8c0871882a369e64d0a2f8"
     },
     {
       "repo": "frontend",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "f4991d6b2618dd6e106872c457e7864512fb5f4e"
     },
     {
       "repo": "fnos",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "5db389fe73f0cb43cdb2dd68707df9566d9cb49e"
     },
     {
       "repo": "openwrt",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "33de692517b1d73ca9929b27d7505fcb8daec842"
     },
     {
       "repo": "qnap",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "8e4d47528dde378d3b9ea514f40fbc94e432ffff"
     },
     {
       "repo": "desktop",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "desktop-v7.8.3"
+      "tag": "desktop-v7.8.3",
+      "commit": "a7db6563ceb0b67025e4a86a43d1c358bc3a1502"
     },
     {
       "repo": "synology",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "db6b9185085b008be174d4e01d06646b8eb2bfea"
     },
     {
       "repo": "ugreen",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "3b73682632d22dae7cf0adc4ebf75eede5ac00de"
     },
     {
       "repo": "terramaster",
       "kind": "component",
       "version": "7.8.3",
-      "tag": "v7.8.3"
+      "tag": "v7.8.3",
+      "commit": "0455286191f52d0b7ff765e127b8e3c66297b520"
     }
   ],
-  "artifacts": []
+  "artifacts": [
+    {
+      "kind": "package",
+      "name": "pigeonbox-7.8.3-r0_aarch64_generic.apk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.8.3",
+      "sha256": "e41dfa4cd7be59460360b2009f947e35f89e3b4f368f7e5c6383ad3bbaf797db",
+      "sizeBytes": 27133670,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.8.3/pigeonbox-7.8.3-r0_aarch64_generic.apk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox-7.8.3-r0_x86_64.apk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.8.3",
+      "sha256": "7904abb8ef61f408ab91b716a54797cb0e4e1aff7b823b74c47d1455d5987cf6",
+      "sizeBytes": 31047208,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.8.3/pigeonbox-7.8.3-r0_x86_64.apk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.8.3-1_aarch64_cortex-a53.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.8.3",
+      "sha256": "ef2e41138eb4f6022940faf32837db48707e2c1cc313b2cbc35a8b38294d1afa",
+      "sizeBytes": 27234228,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.8.3/pigeonbox_7.8.3-1_aarch64_cortex-a53.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.8.3-1_aarch64_generic.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.8.3",
+      "sha256": "d8c7a223bbdb60a134044a57c5035c063b4a616c0b62577d5764ddfe8a84ac59",
+      "sizeBytes": 27234292,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.8.3/pigeonbox_7.8.3-1_aarch64_generic.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.8.3-1_x86_64.ipk",
+      "platform": "openwrt",
+      "ref": "openwrt-v7.8.3",
+      "sha256": "7d1409335beddc5ce6f034e3dd4519994ddfbb5339567af004dad7ef15928556",
+      "sizeBytes": 31231880,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/openwrt-v7.8.3/pigeonbox_7.8.3-1_x86_64.ipk"
+    },
+    {
+      "kind": "package",
+      "name": "pigeonbox_7.8.3-0001.spk",
+      "platform": "synology",
+      "ref": "synology-v7.8.3",
+      "sha256": "73267a87f0e2484871dd7d2ab497d3a89a57f8c5b95886890dceae758356bd44",
+      "sizeBytes": 102400,
+      "url": "https://github.com/pigeonbox/pigeonbox/releases/download/synology-v7.8.3/pigeonbox_7.8.3-0001.spk"
+    }
+  ]
 }

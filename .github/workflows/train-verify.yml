@@ -1,7 +1,8 @@
 name: Train Verify
 
 # 发布列车常驻守卫:train.yaml ↔ 全生态真实状态对账(本地同款: make train-verify)。
-# 漂移即失败并更新常驻 issue「🎯 train-drift」——版本不统一从人眼发现改为 CI 发现。
+# 漂移即失败并更新常驻 issue「🎯 train-drift」——版本不统一从人眼发现改为 CI 发现;
+# 绿则自动回收该哨兵(2026-12-13 #555 实录:唯一关单方在 finalize,单可能在其后才开出)。
 # 实现=release/trainctl verify(v2 状态机编排器,与 orchestrator 同一二进制)。
 # 设计稿: docs/specs/2026-10-12-release-train-v2-design.md
 on:
@@ -73,4 +74,22 @@ jobs:
           else
             gh issue create -R "$GITHUB_REPOSITORY" --label train-drift \
               --title "🎯 train-drift: 发布列车版本漂移" --body-file body.md
+          fi
+      - name: 漂移解除关常驻 issue(成功路径;根治「finalize 先跑、单后开」孤儿竞态)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 2026-12-13 #555 实录:唯一关单方 closeSentinelIssues 在 finalize(转 shipped
+          # 一刻,02:14)执行,而漂移单 02:17 才被本工作流开出 ⇒ 孤儿单,要等下趟车
+          # finalize 才会被回收。本工作流绿 = 漂移不存在 ⇒ 立即回收。
+          # 只关 train-drift——train-stalled 归 orchestrator 的 finalize 管
+          # (verify 绿 ≠ 发布链没卡:停滞判据含 bump PR checks/Release 流水线结论)。
+          NUM=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label train-drift --json number --jq '.[0].number' 2>/dev/null || echo "")
+          if [ -n "$NUM" ]; then
+            gh issue close "$NUM" -R "$GITHUB_REPOSITORY" \
+              --comment "Train Verify 绿(${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})⇒ 漂移已解除,自动回收。"
+            echo "已回收常驻 issue #$NUM"
+          else
+            echo "无开放的 train-drift 哨兵,跳过"
           fi

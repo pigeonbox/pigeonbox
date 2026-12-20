@@ -218,7 +218,7 @@ p2pc 客户端的代理、设备表与局域网发现，以及 p2pd 单信道限
 | `PB_P2P_DEVICES_FILE` | 空 | p2pc 持久设备表路径（用于设备撤销校验/信任记录）。优先级：env > `--devices` 旗标 > 随 `--key` 目录的 `devices.json`。读取点 `p2p/internal/client/devices.go` |
 | `PB_P2P_BEACON_ENABLED` | `true`（启用） | p2pc 局域网发现开关（同网段无注册中心时的配对兜底）：设为 `0` / `false` / `off` 关闭。读取点 `p2p/internal/client/client.go` |
 | `PB_P2P_BEACON_PORT` | `41027` | p2pc 局域网发现 UDP 监听/广播端口（合法范围 1..65535，非法值回落缺省）。读取点 `p2p/internal/client/lan.go` |
-| `PB_P2P_RELAY_MBPS_PER_CHANNEL` | `0`（不限） | p2pd 单中继信道带宽上限（Mbps，对应配置键 `relay.mbps_per_channel`）；历史别名 `PB_P2P_RELAY_MBPS` 仍兼容。读取点 `p2p/internal/config/config.go` |
+| `PB_P2P_RELAY_MBPS_PER_CHANNEL` | `0`（不限） | p2pd 单中继信道带宽上限（Mbps，对应配置键 `relay.mbps_per_channel`）。读取点 `p2p/internal/config/config.go` |
 
 ## 部署模式（deployment，多副本拆分）
 

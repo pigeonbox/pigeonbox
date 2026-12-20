@@ -210,6 +210,16 @@ PigeonBeam 三端（p2pd / p2pc / p2pc-web）的日志级别另有一个**专用
 |---|---|---|
 | `PB_P2P_LOG_LEVEL` | `info` | 三端共用的日志级别：`debug` / `info` / `warn` / `error`（大小写与首尾空白归一）。作为 p2pd `log.level` 与 p2pc / p2pc-web `--log-level` 的缺省值；**非法值启动即拒**，不静默回退（拼错零告警是 p2p#38 的教训）。读取点 p2p 仓 `internal/logx` |
 
+p2pc 客户端的代理、设备表与局域网发现，以及 p2pd 单信道限速另有六个环境变量（p2p v0.18.0 / CLI 易用性波次起）：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `PB_P2P_PROXY` | 空（直连） | p2pc 受限网络代理：`socks5://[user:pass@]host:port` 或 `http://[user:pass@]host:port`（SOCKS5 带认证时要求用户名密码）。语法非法或协议不支持时**启动即拒**，不静默回落直连。读取点 `p2p/internal/client/proxy.go` |
+| `PB_P2P_DEVICES_FILE` | 空 | p2pc 持久设备表路径（用于设备撤销校验/信任记录）。优先级：env > `--devices` 旗标 > 随 `--key` 目录的 `devices.json`。读取点 `p2p/internal/client/devices.go` |
+| `PB_P2P_BEACON_ENABLED` | `true`（启用） | p2pc 局域网发现开关（同网段无注册中心时的配对兜底）：设为 `0` / `false` / `off` 关闭。读取点 `p2p/internal/client/client.go` |
+| `PB_P2P_BEACON_PORT` | `41027` | p2pc 局域网发现 UDP 监听/广播端口（合法范围 1..65535，非法值回落缺省）。读取点 `p2p/internal/client/lan.go` |
+| `PB_P2P_RELAY_MBPS_PER_CHANNEL` | `0`（不限） | p2pd 单中继信道带宽上限（Mbps，对应配置键 `relay.mbps_per_channel`）；历史别名 `PB_P2P_RELAY_MBPS` 仍兼容。读取点 `p2p/internal/config/config.go` |
+
 ## 部署模式（deployment，多副本拆分）
 
 同一镜像三种运行模式：`standalone` 单进程全功能（默认，即历史形态）；`public` 公开面副本（可多实例横向扩容，只读配置 + 订阅管理端变更广播）；`admin` 管理面单实例（管理路由 + 后台任务 + DB 迁移 + 配置唯一写者）。public/admin 硬约束：`database.driver` 必须为 mysql/postgresql、Redis 必配（变更广播依赖）、federation 自动降级关闭（节点身份是进程级的）。详见 `docs/specs/2026-10-06-multi-replica-deployment-modes.md`。

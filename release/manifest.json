@@ -39,55 +39,64 @@
       "repo": "server",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "93220c3b7aa7ab47c5aed349c30fdd8cd9cf2355"
     },
     {
       "repo": "frontend",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "f0329a1403581c0a2da0608753a05a466b3d1dfb"
     },
     {
       "repo": "fnos",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "3f49b0db281dc117cfefb29fd8a005615cae8923"
     },
     {
       "repo": "openwrt",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "49aab5251c0f60d827a97663a18ca79c3bafbb77"
     },
     {
       "repo": "qnap",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "b32357aa261fe6e7fce3f447f86bfd61dd08f07f"
     },
     {
       "repo": "desktop",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "desktop-v8.0.2"
+      "tag": "desktop-v8.0.2",
+      "commit": "d74f807c176639b57df250d5f080eabc6ed2dd7c"
     },
     {
       "repo": "synology",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "dd5cd102053c753b885c2c0c6476fe7e29dd9b22"
     },
     {
       "repo": "ugreen",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "7027e030d1ff4e4954c42b3a8da315c249500013"
     },
     {
       "repo": "terramaster",
       "kind": "component",
       "version": "8.0.2",
-      "tag": "v8.0.2"
+      "tag": "v8.0.2",
+      "commit": "0ab7c14ad2b9dff13adeb595b341b7d6a5d4aad8"
     }
   ],
   "artifacts": []

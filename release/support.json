@@ -1,6 +1,6 @@
 {
   "schema": "1",
-  "train": "8.0.1",
+  "train": "8.0.2",
   "minor": "8.0",
   "window_start": "2026-12-20",
   "policy": {

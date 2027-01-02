@@ -108,7 +108,7 @@ jobs:
             "dist/pigeonbox-provenance-${GITHUB_REF_NAME}.jsonl"
 
       - name: 创建 Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           name: "PigeonBox ${{ github.ref_name }}"
           body_path: notes.md
